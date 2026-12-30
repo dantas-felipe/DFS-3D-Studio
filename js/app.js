@@ -70,6 +70,7 @@ function setBusy(value) {
   elements.renamePart.disabled = value || !selectedPart;
   elements.duplicatePart.disabled = value || !selectedPart;
   elements.deletePart.disabled = value || !selectedPart;
+  elements.partName.disabled = value || !selectedPart;
   transformInputs.forEach((input) => { input.disabled = value || !modelLoaded; });
   elements.applyTransform.disabled = value || !modelLoaded;
   elements.resetTransform.disabled = value || !selectedPart;
@@ -101,6 +102,7 @@ function updateSelection(object) {
   elements.renamePart.disabled = !hasSelection || busy;
   elements.duplicatePart.disabled = !hasSelection || busy;
   elements.deletePart.disabled = !hasSelection || busy;
+  elements.partName.disabled = !hasSelection || busy;
   for (const button of [elements.moveMode, elements.rotateMode, elements.scaleMode]) {
     button.disabled = !modelLoaded || !hasSelection || busy;
   }
