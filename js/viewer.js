@@ -51,6 +51,9 @@ export function initializeViewer(onSelectionChange = () => {}) {
   transformControls.addEventListener("dragging-changed", (event) => {
     controls.enabled = !event.value;
   });
+  transformControls.addEventListener("objectChange", () => {
+    if (selectedObject) selectionCallback(selectedObject);
+  });
 
   renderer.domElement.addEventListener("pointerdown", handlePointerDown);
   renderer.domElement.addEventListener("pointerup", handlePointerUp);
