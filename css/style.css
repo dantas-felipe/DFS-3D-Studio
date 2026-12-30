@@ -73,3 +73,11 @@ button { font: inherit; }
   .section-help { font-size: 10px; }
   .view-hint { max-width: 170px; text-align: right; line-height: 1.4; }
 }
+.transform-panel { gap: 9px; }
+.transform-group { display: flex; flex-direction: column; gap: 5px; }
+.transform-group-title { color: var(--muted); font-size: 10px; font-weight: 700; }
+.number-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.number-grid label { display: flex; flex-direction: column; gap: 3px; color: var(--muted); font-size: 9px; }
+.number-grid input { width: 100%; min-width: 0; height: 31px; padding: 4px 5px; color: var(--text); background: #111923; border: 1px solid var(--border); border-radius: 5px; font: inherit; font-size: 10px; }
+.number-grid input:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+.number-grid input:disabled { opacity: .45; }
