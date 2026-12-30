@@ -1,4 +1,4 @@
-import { initializeViewer, resetCamera, setTransformMode, clearSelection } from "./viewer.js";
+import { initializeViewer, resetCamera, setTransformMode, clearSelection, selectObject, getModelParts } from "./viewer.js";
 import { importGLB, exportGLB } from "./glbManager.js";
 
 const elements = {
@@ -11,6 +11,7 @@ const elements = {
   scaleMode: document.getElementById("scaleMode"),
   clearSelection: document.getElementById("clearSelection"),
   selectionInfo: document.getElementById("selectionInfo"),
+  partsList: document.getElementById("partsList"),
   exportButton: document.getElementById("exportButton"),
   welcome: document.getElementById("welcome"),
   modelInfo: document.getElementById("modelInfo"),
@@ -20,6 +21,7 @@ const elements = {
 };
 let modelLoaded = false;
 let busy = false;
+let partEntries = [];
 
 function setStatus(message, type = "normal") {
   elements.statusMessage.textContent = message;
@@ -42,14 +44,41 @@ function openFilePicker() {
 }
 function updateSelection(object) {
   const hasSelection = Boolean(object);
+  const selectedEntry = partEntries.find((entry) => entry.object === object);
   elements.selectionInfo.textContent = hasSelection
-    ? (object.name || object.parent?.name || "Peça sem nome")
+    ? (selectedEntry?.label || object.name || "Peça sem nome")
     : "Nenhuma peça selecionada";
   elements.clearSelection.disabled = !hasSelection || busy;
   for (const button of [elements.moveMode, elements.rotateMode, elements.scaleMode]) {
-    button.disabled = !modelLoaded || busy;
+    button.disabled = !modelLoaded || !hasSelection || busy;
+  }
+  for (const button of elements.partsList.querySelectorAll(".part-item")) {
+    const isSelected = Number(button.dataset.partIndex) >= 0 && partEntries[Number(button.dataset.partIndex)]?.object === object;
+    button.classList.toggle("selected", isSelected);
+    button.setAttribute("aria-pressed", String(isSelected));
   }
   if (hasSelection) setStatus("Peça selecionada. Escolha mover, rotacionar ou escalar.", "ready");
+}
+function renderPartsList() {
+  partEntries = getModelParts();
+  elements.partsList.replaceChildren();
+  if (!partEntries.length) {
+    const empty = document.createElement("div");
+    empty.className = "parts-empty";
+    empty.textContent = "Nenhuma malha editável encontrada.";
+    elements.partsList.append(empty);
+    return;
+  }
+  partEntries.forEach((entry, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "part-item";
+    button.dataset.partIndex = String(index);
+    button.textContent = entry.label;
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => selectObject(entry.object));
+    elements.partsList.append(button);
+  });
 }
 function activateMode(mode) {
   if (!modelLoaded) return;
@@ -72,6 +101,7 @@ elements.modelInput.addEventListener("change", async (event) => {
     const info = await importGLB(file);
     clearSelection();
     modelLoaded = true;
+    renderPartsList();
     elements.welcome.hidden = true;
     elements.modelInfo.hidden = false;
     const animationText = info.animationCount ? ` · ${info.animationCount} animação(ões)` : "";
