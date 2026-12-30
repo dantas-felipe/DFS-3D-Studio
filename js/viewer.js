@@ -181,3 +181,38 @@ export function disposeViewer() {
   renderer?.dispose();
   initialized = false;
 }
+
+export function getModelGroups() {
+  const groups = [];
+  modelRoot.traverse((object) => {
+    if (object.isGroup && object.userData?.dfsGroup === true) groups.push(object);
+  });
+  return groups;
+}
+
+export function createModelGroup(objects, name = "Novo grupo") {
+  const unique = [...new Set(objects)].filter((object) =>
+    object && object !== modelRoot && object.parent && !object.isSkinnedMesh
+  );
+  if (unique.length < 2) throw new Error("Selecione pelo menos duas peças compatíveis para agrupar.");
+  const group = new THREE.Group();
+  group.name = name;
+  group.userData.dfsGroup = true;
+  modelRoot.add(group);
+  group.updateMatrixWorld(true);
+  for (const object of unique) group.attach(object);
+  group.updateMatrixWorld(true);
+  return group;
+}
+
+export function ungroupModelGroup(group) {
+  if (!group?.isGroup || group.userData?.dfsGroup !== true || !group.parent) {
+    throw new Error("Selecione um grupo válido para desagrupar.");
+  }
+  const parent = group.parent;
+  const children = [...group.children];
+  for (const child of children) parent.attach(child);
+  parent.remove(group);
+  if (selectedObject === group) selectObject(null);
+  return children;
+}
