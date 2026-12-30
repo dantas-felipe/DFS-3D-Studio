@@ -43,3 +43,14 @@ A geração de modelos por imagem e a edição assistida por texto ainda não es
 - Plano
 
 Informe as dimensões X, Y e Z, adicione a peça e use a lista de peças, os controles de transformação e os campos numéricos para posicioná-la, rotacioná-la e escalá-la. A cena também pode ser exportada diretamente em GLB.
+
+
+## Materiais e aparência
+
+Na peça selecionada, o painel de materiais permite alterar:
+- Cor.
+- Rugosidade (superfície mais fosca ou mais lisa).
+- Metallicidade (aparência metálica).
+- Opacidade (transparência).
+
+Use **Aplicar material** para confirmar. Os materiais são clonados antes da alteração para evitar modificar outras peças que compartilhem o material original. **Redefinir aparência** aplica os valores padrão desta ferramenta à peça selecionada.
