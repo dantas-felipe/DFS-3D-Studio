@@ -14,6 +14,8 @@ const elements = {
   partName: document.getElementById("partName"),
   renamePart: document.getElementById("renamePart"),
   duplicatePart: document.getElementById("duplicatePart"),
+  mirrorAxis: document.getElementById("mirrorAxis"),
+  mirrorPart: document.getElementById("mirrorPart"),
   deletePart: document.getElementById("deletePart"),
   materialColor: document.getElementById("materialColor"),
   materialRoughness: document.getElementById("materialRoughness"),
@@ -81,6 +83,8 @@ function setBusy(value) {
   elements.clearSelection.disabled = value || !selectedPart;
   elements.renamePart.disabled = value || !selectedPart;
   elements.duplicatePart.disabled = value || !selectedPart;
+  elements.mirrorAxis.disabled = value || !selectedPart;
+  elements.mirrorPart.disabled = value || !selectedPart;
   elements.deletePart.disabled = value || !selectedPart;
   elements.partName.disabled = value || !selectedPart;
   for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) control.disabled = value || !selectedPart;
@@ -115,6 +119,8 @@ function updateSelection(object) {
   elements.clearSelection.disabled = !hasSelection || busy;
   elements.renamePart.disabled = !hasSelection || busy;
   elements.duplicatePart.disabled = !hasSelection || busy;
+  elements.mirrorAxis.disabled = !hasSelection || busy;
+  elements.mirrorPart.disabled = !hasSelection || busy;
   elements.deletePart.disabled = !hasSelection || busy;
   elements.partName.disabled = !hasSelection || busy;
   for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) control.disabled = !hasSelection || busy;
@@ -317,6 +323,26 @@ function duplicateSelectedPart() {
   updateSceneSummary();
   setStatus("Cópia criada. Você pode movê-la para montar o modelo.", "ready");
 }
+function mirrorSelectedPart() {
+  if (!selectedPart || !selectedPart.parent) return;
+  if (materialPreviewPending) {
+    setStatus("Confirme o material antes de criar a cópia espelhada.", "error");
+    return;
+  }
+  const source = selectedPart;
+  const axis = elements.mirrorAxis.value;
+  const duplicate = source.clone(true);
+  duplicate.name = (source.name || "Peça") + " - espelhada";
+  duplicate.position[axis] = -source.position[axis];
+  duplicate.scale[axis] = -source.scale[axis];
+  source.parent.add(duplicate);
+  duplicate.updateMatrix();
+  duplicate.updateMatrixWorld(true);
+  renderPartsList();
+  selectObject(duplicate);
+  updateSceneSummary();
+  setStatus("Cópia espelhada criada no eixo " + axis.toUpperCase() + ". Ajuste a posição se necessário.", "ready");
+}
 function deleteSelectedPart() {
   if (!selectedPart || !selectedPart.parent) return;
   if (!window.confirm("Excluir a peça selecionada? Esta ação não pode ser desfeita.")) return;
@@ -406,6 +432,7 @@ elements.partName.addEventListener("keydown", (event) => {
   if (event.key === "Enter") renameSelectedPart();
 });
 elements.duplicatePart.addEventListener("click", duplicateSelectedPart);
+elements.mirrorPart.addEventListener("click", mirrorSelectedPart);
 elements.deletePart.addEventListener("click", deleteSelectedPart);
 elements.resetTransform.addEventListener("click", resetSelectedTransform);
 elements.materialColor.addEventListener("input", previewSelectedMaterial);
