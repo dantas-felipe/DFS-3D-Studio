@@ -248,6 +248,8 @@ function renderPartsList() {
     empty.className = "parts-empty";
     empty.textContent = "Nenhuma malha editável encontrada.";
     elements.partsList.append(empty);
+    renderGroupsList();
+    elements.createGroup.disabled = true;
     return;
   }
   partEntries.forEach((entry, index) => {
@@ -437,6 +439,7 @@ function deleteSelectedPart() {
   if (!selectedPart || !selectedPart.parent) return;
   if (!window.confirm("Excluir a peça selecionada? Esta ação não pode ser desfeita.")) return;
   const target = selectedPart;
+  groupingSelection.clear();
   clearSelection();
   target.parent.remove(target);
   renderPartsList();
@@ -484,6 +487,7 @@ elements.modelInput.addEventListener("change", async (event) => {
   setStatus("Carregando modelo…");
   try {
     const info = await importGLB(file);
+    groupingSelection.clear();
     clearSelection();
     modelLoaded = true;
     renderPartsList();
