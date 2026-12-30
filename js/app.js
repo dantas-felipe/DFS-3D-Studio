@@ -162,9 +162,18 @@ function updateSelection(object) {
     button.setAttribute("aria-pressed", String(isSelected));
   }
 }
+function getMaterialTargets(object) {
+  if (!object) return [];
+  const targets = [];
+  object.traverse((child) => {
+    if (child.material) targets.push(child);
+  });
+  return targets;
+}
 function getMaterials(object) {
-  if (!object?.material) return [];
-  return Array.isArray(object.material) ? object.material : [object.material];
+  return getMaterialTargets(object).flatMap((target) =>
+    Array.isArray(target.material) ? target.material : [target.material]
+  );
 }
 function refreshMaterialFields(object) {
   const material = getMaterials(object)[0];
@@ -183,14 +192,21 @@ function refreshMaterialFields(object) {
 }
 function beginMaterialEdit(object) {
   materialEditObject = object;
-  materialBaseline = getMaterials(object).map((material) => material.clone());
+  materialBaseline = getMaterialTargets(object).map((target) => ({
+    object: target,
+    wasArray: Array.isArray(target.material),
+    materials: (Array.isArray(target.material) ? target.material : [target.material]).map((material) => material.clone())
+  }));
   materialPreviewPending = false;
   refreshMaterialFields(object);
 }
 function restoreMaterialBaseline() {
   if (materialEditObject && materialBaseline?.length) {
-    const wasArray = Array.isArray(materialEditObject.material);
-    materialEditObject.material = wasArray ? materialBaseline.map((material) => material.clone()) : materialBaseline[0].clone();
+    for (const entry of materialBaseline) {
+      entry.object.material = entry.wasArray
+        ? entry.materials.map((material) => material.clone())
+        : entry.materials[0].clone();
+    }
   }
   materialEditObject = null;
   materialBaseline = null;
@@ -206,30 +222,40 @@ function previewSelectedMaterial() {
   if (!object) return;
   if (materialEditObject !== object) beginMaterialEdit(object);
   if (!materialBaseline?.length) {
-    setStatus("A peça selecionada não possui material editável.", "error");
+    setStatus("O grupo ou peça selecionada não possui materiais editáveis.", "error");
     return;
   }
-  const materials = materialBaseline.map((base) => {
-    const material = base.clone();
-    if (material.color) material.color.set(elements.materialColor.value);
-    if ("roughness" in material) material.roughness = Number(elements.materialRoughness.value);
-    if ("metalness" in material) material.metalness = Number(elements.materialMetalness.value);
-    material.opacity = Number(elements.materialOpacity.value);
-    material.transparent = material.opacity < 1;
-    material.depthWrite = !material.transparent;
-    material.needsUpdate = true;
-    return material;
-  });
-  object.material = Array.isArray(object.material) ? materials : materials[0];
+  for (const entry of materialBaseline) {
+    const materials = entry.materials.map((base) => {
+      const material = base.clone();
+      if (material.color) material.color.set(elements.materialColor.value);
+      if ("roughness" in material) material.roughness = Number(elements.materialRoughness.value);
+      if ("metalness" in material) material.metalness = Number(elements.materialMetalness.value);
+      material.opacity = Number(elements.materialOpacity.value);
+      material.transparent = material.opacity < 1;
+      material.depthWrite = !material.transparent;
+      material.needsUpdate = true;
+      return material;
+    });
+    entry.object.material = entry.wasArray ? materials : materials[0];
+  }
   materialPreviewPending = true;
-  setStatus("Pré-visualização ativa. Toque em Aplicar material para confirmar.", "normal");
+  setStatus(object.userData?.dfsGroup
+    ? "Pré-visualização ativa em todas as peças do grupo. Toque em Aplicar material para confirmar."
+    : "Pré-visualização ativa. Toque em Aplicar material para confirmar.", "normal");
 }
 function applySelectedMaterial() {
   const object = getSelectedObject();
   if (!object || !materialPreviewPending) return;
-  materialBaseline = getMaterials(object).map((material) => material.clone());
+  materialBaseline = getMaterialTargets(object).map((target) => ({
+    object: target,
+    wasArray: Array.isArray(target.material),
+    materials: (Array.isArray(target.material) ? target.material : [target.material]).map((material) => material.clone())
+  }));
   materialPreviewPending = false;
-  setStatus("Material confirmado para a peça selecionada.", "ready");
+  setStatus(object.userData?.dfsGroup
+    ? "Material confirmado para todas as peças do grupo."
+    : "Material confirmado para a peça selecionada.", "ready");
 }
 function resetSelectedMaterial() {
   if (!getSelectedObject()) return;
