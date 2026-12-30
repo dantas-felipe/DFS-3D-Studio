@@ -146,7 +146,7 @@ function refreshMaterialFields(object) {
     updateMaterialLabels();
     return;
   }
-  elements.materialColor.value = "#" + material.color?.getHexString?.() || "#ffffff";
+  elements.materialColor.value = material.color?.getHexString ? "#" + material.color.getHexString() : "#ffffff";
   elements.materialRoughness.value = String(Number.isFinite(material.roughness) ? material.roughness : 0.5);
   elements.materialMetalness.value = String(Number.isFinite(material.metalness) ? material.metalness : 0);
   elements.materialOpacity.value = String(Number.isFinite(material.opacity) ? material.opacity : 1);
