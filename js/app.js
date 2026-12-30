@@ -190,9 +190,12 @@ elements.addPrimitive.addEventListener("click", () => {
       return value;
     });
     const object = createPrimitive(elements.primitiveType.value, dimensions);
-    modelLoaded = true;
-    setBusy(false);
+    modelLoaded = getModelParts().length > 0;
     renderPartsList();
+    // Sincroniza explicitamente os controles após a criação da primeira malha.
+    setBusy(false);
+    elements.exportButton.disabled = !modelLoaded;
+    elements.resetCamera.disabled = !modelLoaded;
     elements.welcome.hidden = true;
     elements.modelInfo.hidden = false;
     elements.modelInfo.textContent = "Cena criada · " + partEntries.length + " peça(s)";
