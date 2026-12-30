@@ -21,7 +21,7 @@ Editor 3D web para importar, visualizar, editar e exportar modelos no formato GL
 - GLTFLoader e GLTFExporter.
 - TransformControls e OrbitControls.
 
-## Próximas etapas
+## Gerenciamento de peças\n\n- Renomear a peça selecionada.\n- Duplicar uma peça, mantendo sua geometria e material, com pequeno deslocamento inicial.\n- Excluir somente a peça selecionada, mediante confirmação.\n\n## Próximas etapas
 
 A geração de modelos por imagem e a edição assistida por texto ainda não estão implementadas. Elas serão planejadas após a validação das ferramentas básicas de edição e exportação.
 
