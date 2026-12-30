@@ -1,4 +1,4 @@
-import { initializeViewer, resetCamera, setTransformMode, clearSelection, selectObject, getModelParts, getSelectedObject, getModelGroups, getModelHierarchy, createModelGroup, ungroupModelGroup } from "./viewer.js";
+import { initializeViewer, resetCamera, setTransformMode, clearSelection, selectObject, getModelParts, getSelectedObject, getModelGroups, getModelHierarchy, createModelGroup, ungroupModelGroup } from "./viewer.js?v=20261230-10";
 import { importGLB, exportGLB } from "./glbManager.js";
 import { createPrimitive } from "./primitiveFactory.js";
 
