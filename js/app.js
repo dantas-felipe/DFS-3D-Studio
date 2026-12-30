@@ -56,8 +56,8 @@ function setBusy(value) {
     button.disabled = value || !modelLoaded || !selectedPart;
   }
   elements.clearSelection.disabled = value || !selectedPart;
-  transformInputs.forEach((input) => { input.disabled = value || !selectedPart; });
-  elements.applyTransform.disabled = value || !selectedPart;
+  transformInputs.forEach((input) => { input.disabled = value || !modelLoaded; });
+  elements.applyTransform.disabled = value || !modelLoaded;
   elements.resetTransform.disabled = value || !selectedPart;
 }
 function openFilePicker() {
@@ -86,8 +86,8 @@ function updateSelection(object) {
   for (const button of [elements.moveMode, elements.rotateMode, elements.scaleMode]) {
     button.disabled = !modelLoaded || !hasSelection || busy;
   }
-  transformInputs.forEach((input) => { input.disabled = !hasSelection || busy; });
-  elements.applyTransform.disabled = !hasSelection || busy;
+  transformInputs.forEach((input) => { input.disabled = !modelLoaded || busy; });
+  elements.applyTransform.disabled = !modelLoaded || busy;
   elements.resetTransform.disabled = !hasSelection || busy;
   if (hasSelection) {
     refreshTransformFields(object);
@@ -130,13 +130,17 @@ function activateMode(mode) {
   setStatus(mode === "translate" ? "Modo mover ativado." : mode === "rotate" ? "Modo rotacionar ativado." : "Modo escalar ativado.", "ready");
 }
 function readFinite(input, label) {
-  const value = Number(input.value);
-  if (!input.value.trim() || !Number.isFinite(value)) throw new Error(`Valor inválido no campo ${label}.`);
+  const normalized = input.value.trim().replace(",", ".");
+  const value = Number(normalized);
+  if (!normalized || !Number.isFinite(value)) throw new Error(`Valor inválido no campo ${label}.`);
   return value;
 }
 function applyNumericTransform() {
   const object = getSelectedObject();
-  if (!object) return;
+  if (!object) {
+    setStatus("Selecione uma peça antes de aplicar os valores.", "error");
+    return;
+  }
   try {
     const values = transformInputs.map((input, index) => readFinite(input, transformInputs[index].parentElement.firstChild.textContent.trim()));
     const scaleValues = values.slice(6, 9);
