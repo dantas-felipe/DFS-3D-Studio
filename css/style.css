@@ -125,3 +125,10 @@ button { font: inherit; }
 .hierarchy-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .hierarchy-visibility { flex: 0 0 18px; width: 18px; height: 18px; margin: 0 2px; accent-color: var(--accent); cursor: pointer; }
 .hierarchy-item { flex: 1; min-width: 0; min-height: 30px; font-size: 10px; }
+
+
+.ai-panel { gap: 9px; }
+.ai-instructions { padding: 10px; color: var(--text); background: #111923; border: 1px solid var(--border); border-radius: 7px; font-size: 10px; line-height: 1.5; }
+.ai-instructions ol { margin: 7px 0 0; padding-left: 18px; }
+.ai-instructions li { margin: 4px 0; color: var(--muted); }
+.ai-instructions strong { color: var(--text); }
