@@ -33,6 +33,26 @@
           <input id="modelInput" class="visually-hidden" type="file" accept=".glb,model/gltf-binary">
           <button class="tool-button" id="resetCamera" type="button" disabled><span class="tool-icon" aria-hidden="true">⌖</span>Enquadrar modelo</button>
         </section>
+        <section class="tool-section creation-panel">
+          <h2>Adicionar peça 3D</h2>
+          <label class="field-label" for="primitiveType">Forma</label>
+          <select id="primitiveType" class="tool-select">
+            <option value="box">Cubo</option>
+            <option value="sphere">Esfera</option>
+            <option value="cylinder">Cilindro</option>
+            <option value="cone">Cone</option>
+            <option value="plane">Plano</option>
+          </select>
+          <div class="transform-group">
+            <div class="transform-group-title">Dimensões (unidades)</div>
+            <div class="number-grid">
+              <label>X<input id="primitiveX" type="text" inputmode="decimal" value="1" autocomplete="off"></label>
+              <label>Y<input id="primitiveY" type="text" inputmode="decimal" value="1" autocomplete="off"></label>
+              <label>Z<input id="primitiveZ" type="text" inputmode="decimal" value="1" autocomplete="off"></label>
+            </div>
+          </div>
+          <button class="tool-button primary" id="addPrimitive" type="button">＋ Adicionar à cena</button>
+        </section>
         <section class="tool-section">
           <h2>Edição de partes</h2>
           <p class="section-help">Toque em uma peça do modelo para selecioná-la.</p>
