@@ -61,6 +61,11 @@
           <button class="tool-button" id="scaleMode" type="button" disabled aria-pressed="false"><span class="tool-icon" aria-hidden="true">⤢</span>Escalar</button>
           <button class="tool-button" id="clearSelection" type="button" disabled><span class="tool-icon" aria-hidden="true">×</span>Desselecionar peça</button>
           <div class="selection-label" id="selectionInfo">Nenhuma peça selecionada</div>
+          <label class="field-label" for="partName">Nome da peça selecionada</label>
+          <input id="partName" class="tool-text-input" type="text" placeholder="Nome da peça" disabled>
+          <button class="tool-button" id="renamePart" type="button" disabled>Renomear peça</button>
+          <button class="tool-button" id="duplicatePart" type="button" disabled>＋ Duplicar peça</button>
+          <button class="tool-button danger-button" id="deletePart" type="button" disabled>Excluir peça</button>
           <div class="parts-heading">Peças do modelo</div>
           <div class="parts-list" id="partsList" aria-label="Lista de peças do modelo">
             <div class="parts-empty">Importe um modelo para listar as peças.</div>
@@ -124,6 +129,6 @@
       </section>
     </main>
   </div>
-  <script type="module" src="./js/app.js?v=20261230-2"></script>
+  <script type="module" src="./js/app.js?v=20261230-3"></script>
 </body>
 </html>
