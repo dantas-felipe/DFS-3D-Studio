@@ -59,3 +59,12 @@ Use **Aplicar material** para confirmar. Os materiais são clonados antes da alt
 ## Duplicação espelhada
 
 A peça selecionada pode ser duplicada e espelhada em relação à origem da cena nos eixos X, Y ou Z. O recurso é mais previsível para peças alinhadas aos eixos do cenário; após espelhar, confira a posição e a orientação antes de exportar.
+
+
+## Agrupamento de peças
+
+- Marque duas ou mais peças na lista para formar um grupo.
+- Use **Agrupar peças marcadas** para criar um conjunto.
+- Selecione o grupo na seção **Grupos** para mover, rotacionar, escalar, renomear, duplicar ou excluir o conjunto inteiro.
+- Use **Desagrupar conjunto selecionado** para devolver as peças à cena sem alterar sua posição, rotação ou escala no mundo.
+- As peças continuam sendo malhas individuais dentro do grupo e permanecem incluídas na exportação GLB.
