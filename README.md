@@ -8,6 +8,7 @@ Editor 3D web para importar, visualizar, editar e exportar modelos no formato GL
 - Visualização 3D com rotação, zoom e movimentação da câmera.
 - Enquadramento automático do modelo.
 - Seleção de malhas individuais por toque ou clique.
+- Lista de peças do modelo para localizar e selecionar malhas diretamente pelo painel, mesmo quando são pequenas ou difíceis de tocar na visualização.
 - Ferramentas de transformação para mover, rotacionar e escalar a malha selecionada.
 - Exportação do modelo para GLB.
 
