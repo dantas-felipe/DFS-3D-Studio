@@ -31,3 +31,15 @@ A geração de modelos por imagem e a edição assistida por texto ainda não es
 - Manter o código modular.
 - Validar cada etapa antes de avançar.
 - Não declarar recursos como funcionais antes de serem testados no navegador.
+
+
+## Criação de peças geométricas
+
+É possível iniciar uma cena sem importar um modelo e adicionar peças básicas:
+- Cubo
+- Esfera
+- Cilindro
+- Cone
+- Plano
+
+Informe as dimensões X, Y e Z, adicione a peça e use a lista de peças, os controles de transformação e os campos numéricos para posicioná-la, rotacioná-la e escalá-la. A cena também pode ser exportada diretamente em GLB.
