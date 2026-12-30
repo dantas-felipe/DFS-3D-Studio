@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10151e">
+  <meta name="description" content="DFS 3D Studio — visualizador e editor de modelos 3D GLB.">
+  <title>DFS 3D Studio</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="DFS 3D Studio início">
+        <span class="brand-mark">DFS</span>
+        <span class="brand-name">3D Studio</span>
+      </a>
+      <div class="topbar-status" id="projectStatus">Nenhum modelo carregado</div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" aria-label="Ferramentas do projeto">
+        <section class="tool-section">
+          <h2>Modelo</h2>
+          <button class="tool-button primary" id="importButton" type="button">
+            <span class="tool-icon" aria-hidden="true">＋</span>
+            Importar modelo GLB
+          </button>
+          <input id="modelInput" class="visually-hidden" type="file" accept=".glb,model/gltf-binary">
+          <button class="tool-button" id="resetCamera" type="button" disabled>
+            <span class="tool-icon" aria-hidden="true">⌖</span>
+            Enquadrar modelo
+          </button>
+        </section>
+
+        <section class="tool-section">
+          <h2>Criação com IA</h2>
+          <button class="tool-button" type="button" disabled title="Recurso ainda não implementado">
+            <span class="tool-icon" aria-hidden="true">▧</span>
+            Imagem para 3D
+            <span class="soon">Em breve</span>
+          </button>
+          <button class="tool-button" type="button" disabled title="Recurso ainda não implementado">
+            <span class="tool-icon" aria-hidden="true">✧</span>
+            Modificar por texto
+            <span class="soon">Em breve</span>
+          </button>
+        </section>
+
+        <section class="tool-section export-section">
+          <h2>Exportação</h2>
+          <button class="tool-button primary" id="exportButton" type="button" disabled>
+            <span class="tool-icon" aria-hidden="true">⇩</span>
+            Exportar GLB
+          </button>
+        </section>
+
+        <div class="sidebar-footer">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusMessage" role="status" aria-live="polite">Inicializando visualizador…</span>
+        </div>
+      </aside>
+
+      <section class="viewer-panel" aria-label="Visualizador 3D">
+        <div id="viewport" class="viewport">
+          <div class="welcome" id="welcome">
+            <div class="welcome-symbol" aria-hidden="true">◇</div>
+            <h1>Seu espaço de criação 3D</h1>
+            <p>Importe um arquivo GLB para começar a visualizar e preparar seu modelo.</p>
+            <button class="tool-button primary welcome-button" id="welcomeImport" type="button">Importar primeiro modelo</button>
+          </div>
+          <div class="model-info" id="modelInfo" hidden></div>
+          <div class="view-hint">Arraste para girar · Pinça ou roda para zoom · Dois dedos para mover</div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
