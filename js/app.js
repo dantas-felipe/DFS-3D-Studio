@@ -264,8 +264,8 @@ function applyNumericTransform() {
   try {
     const values = transformInputs.map((input, index) => readFinite(input, transformInputs[index].parentElement.firstChild.textContent.trim()));
     const scaleValues = values.slice(6, 9);
-    if (scaleValues.some((value) => value <= 0)) {
-      throw new Error("Os valores de escala precisam ser maiores que zero.");
+    if (scaleValues.some((value) => Math.abs(value) < 0.000001)) {
+      throw new Error("Os valores de escala não podem ser zero. Valores negativos são permitidos para espelhamento.");
     }
     object.position.set(values[0], values[1], values[2]);
     object.rotation.set(THREE_RAD(values[3]), THREE_RAD(values[4]), THREE_RAD(values[5]));
