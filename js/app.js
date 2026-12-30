@@ -1,4 +1,4 @@
-import { initializeViewer, resetCamera, setTransformMode, clearSelection, selectObject, getModelParts, getSelectedObject, getModelGroups, createModelGroup, ungroupModelGroup } from "./viewer.js";
+import { initializeViewer, resetCamera, setTransformMode, clearSelection, selectObject, getModelParts, getSelectedObject, getModelGroups, getModelHierarchy, createModelGroup, ungroupModelGroup } from "./viewer.js";
 import { importGLB, exportGLB } from "./glbManager.js";
 import { createPrimitive } from "./primitiveFactory.js";
 
@@ -19,6 +19,7 @@ const elements = {
   deletePart: document.getElementById("deletePart"),
   createGroup: document.getElementById("createGroup"),
   groupsList: document.getElementById("groupsList"),
+  hierarchyList: document.getElementById("hierarchyList"),
   ungroupButton: document.getElementById("ungroupButton"),
   materialColor: document.getElementById("materialColor"),
   materialRoughness: document.getElementById("materialRoughness"),
@@ -155,6 +156,11 @@ function updateSelection(object) {
     button.classList.toggle("selected", isSelected);
     button.setAttribute("aria-pressed", String(isSelected));
   }
+  for (const button of elements.hierarchyList.querySelectorAll(".hierarchy-item")) {
+    const isSelected = button._dfsObject === object;
+    button.classList.toggle("selected", isSelected);
+    button.setAttribute("aria-pressed", String(isSelected));
+  }
 }
 function getMaterials(object) {
   if (!object?.material) return [];
@@ -243,6 +249,7 @@ function renderPartsList() {
     empty.textContent = "Nenhuma malha editável encontrada.";
     elements.partsList.append(empty);
     renderGroupsList();
+    renderHierarchy();
     elements.createGroup.disabled = true;
     return;
   }
@@ -270,7 +277,47 @@ function renderPartsList() {
     elements.partsList.append(row);
   });
   renderGroupsList();
+  renderHierarchy();
   elements.createGroup.disabled = groupingSelection.size < 2 || busy;
+}
+function renderHierarchy() {
+  const roots = getModelHierarchy();
+  elements.hierarchyList.replaceChildren();
+  if (!roots.length) {
+    const empty = document.createElement("div");
+    empty.className = "parts-empty";
+    empty.textContent = "A cena ainda não possui objetos.";
+    elements.hierarchyList.append(empty);
+    return;
+  }
+  const appendNode = (node, depth = 0) => {
+    const object = node.object;
+    const row = document.createElement("div");
+    row.className = "hierarchy-row";
+    row.style.paddingLeft = (depth * 12) + "px";
+    const visibility = document.createElement("input");
+    visibility.type = "checkbox";
+    visibility.className = "hierarchy-visibility";
+    visibility.checked = object.visible;
+    visibility.title = object.visible ? "Ocultar objeto" : "Mostrar objeto";
+    visibility.setAttribute("aria-label", (object.visible ? "Ocultar " : "Mostrar ") + (object.name || "objeto"));
+    visibility.addEventListener("change", () => {
+      object.visible = visibility.checked;
+      visibility.title = object.visible ? "Ocultar objeto" : "Mostrar objeto";
+      setStatus(object.visible ? "Objeto visível na cena." : "Objeto ocultado; ele não será incluído na exportação GLB.", "ready");
+    });
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "part-item hierarchy-item" + (object === selectedPart ? " selected" : "");
+    button.textContent = (object.isGroup ? "▣ " : object.isMesh || object.isSkinnedMesh ? "◈ " : "◇ ") + (object.name || (object.isGroup ? "Grupo sem nome" : "Objeto sem nome"));
+    button.setAttribute("aria-pressed", String(object === selectedPart));
+    button._dfsObject = object;
+    button.addEventListener("click", () => selectObject(object));
+    row.append(visibility, button);
+    elements.hierarchyList.append(row);
+    node.children.forEach((child) => appendNode(child, depth + 1));
+  };
+  roots.forEach((node) => appendNode(node));
 }
 function renderGroupsList() {
   const groups = getModelGroups();
