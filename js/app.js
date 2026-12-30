@@ -20,9 +20,6 @@ const elements = {
   createGroup: document.getElementById("createGroup"),
   groupsList: document.getElementById("groupsList"),
   ungroupButton: document.getElementById("ungroupButton"),
-  createGroup: document.getElementById("createGroup"),
-  groupsList: document.getElementById("groupsList"),
-  ungroupButton: document.getElementById("ungroupButton"),
   materialColor: document.getElementById("materialColor"),
   materialRoughness: document.getElementById("materialRoughness"),
   materialMetalness: document.getElementById("materialMetalness"),
@@ -70,7 +67,6 @@ let materialEditObject = null;
 let materialBaseline = null;
 let materialPreviewPending = false;
 const groupingSelection = new Set();
-const groupingSelection = new Set();
 
 function setStatus(message, type = "normal") {
   elements.statusMessage.textContent = message;
@@ -94,8 +90,6 @@ function setBusy(value) {
   elements.mirrorAxis.disabled = value || !selectedPart;
   elements.mirrorPart.disabled = value || !selectedPart;
   elements.deletePart.disabled = value || !selectedPart;
-  elements.createGroup.disabled = value || groupingSelection.size < 2;
-  elements.ungroupButton.disabled = value || !selectedPart?.userData?.dfsGroup;
   elements.createGroup.disabled = value || groupingSelection.size < 2;
   elements.ungroupButton.disabled = value || !selectedPart?.userData?.dfsGroup;
   elements.partName.disabled = value || !selectedPart;
@@ -527,8 +521,6 @@ elements.partName.addEventListener("keydown", (event) => {
 });
 elements.duplicatePart.addEventListener("click", duplicateSelectedPart);
 elements.mirrorPart.addEventListener("click", mirrorSelectedPart);
-elements.createGroup.addEventListener("click", createSelectedGroup);
-elements.ungroupButton.addEventListener("click", ungroupSelected);
 elements.createGroup.addEventListener("click", createSelectedGroup);
 elements.ungroupButton.addEventListener("click", ungroupSelected);
 elements.deletePart.addEventListener("click", deleteSelectedPart);
