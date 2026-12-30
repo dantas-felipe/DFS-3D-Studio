@@ -65,6 +65,13 @@
           <input id="partName" class="tool-text-input" type="text" placeholder="Nome da peça" disabled>
           <button class="tool-button" id="renamePart" type="button" disabled>Renomear peça</button>
           <button class="tool-button" id="duplicatePart" type="button" disabled>＋ Duplicar peça</button>
+          <label class="field-label" for="mirrorAxis">Eixo de espelhamento</label>
+          <select id="mirrorAxis" class="tool-select" disabled>
+            <option value="x">X (esquerda / direita)</option>
+            <option value="y">Y (baixo / cima)</option>
+            <option value="z">Z (frente / trás)</option>
+          </select>
+          <button class="tool-button" id="mirrorPart" type="button" disabled>⇄ Duplicar espelhada</button>
           <button class="tool-button danger-button" id="deletePart" type="button" disabled>Excluir peça</button>
           <div class="parts-heading">Peças do modelo</div>
           <div class="parts-list" id="partsList" aria-label="Lista de peças do modelo">
@@ -149,6 +156,6 @@
       </section>
     </main>
   </div>
-  <script type="module" src="./js/app.js?v=20261230-4"></script>
+  <script type="module" src="./js/app.js?v=20261230-5"></script>
 </body>
 </html>
