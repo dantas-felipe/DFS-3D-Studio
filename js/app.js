@@ -49,6 +49,7 @@ const elements = {
   applyTransform: document.getElementById("applyTransform"),
   resetTransform: document.getElementById("resetTransform"),
   exportButton: document.getElementById("exportButton"),
+  generateFromImage: document.getElementById("generateFromImage"),
   welcome: document.getElementById("welcome"),
   modelInfo: document.getElementById("modelInfo"),
   statusMessage: document.getElementById("statusMessage"),
@@ -545,6 +546,10 @@ elements.addPrimitive.addEventListener("click", () => {
   }
 });
 
+elements.generateFromImage.addEventListener("click", () => {
+  window.open("https://huggingface.co/spaces/microsoft/TRELLIS.2", "_blank", "noopener,noreferrer");
+  setStatus("Gerador TRELLIS.2 aberto em outra aba. Após baixar o GLB, importe-o neste estúdio.", "ready");
+});
 elements.importButton.addEventListener("click", openFilePicker);
 elements.welcomeImport.addEventListener("click", openFilePicker);
 elements.modelInput.addEventListener("change", async (event) => {
