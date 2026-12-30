@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { modelRoot } from "./viewer.js";
+import { modelRoot } from "./viewer.js?v=20261230-10";
 
 const LABELS = {
   box: "Cubo",
