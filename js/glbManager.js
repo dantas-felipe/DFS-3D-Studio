@@ -1,6 +1,6 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
-import { modelRoot, resetCamera } from "./viewer.js";
+import { modelRoot, resetCamera } from "./viewer.js?v=20261230-10";
 
 const loader = new GLTFLoader();
 const exporter = new GLTFExporter();
