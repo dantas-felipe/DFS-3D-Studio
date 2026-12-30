@@ -1,31 +1,30 @@
 # DFS 3D Studio
 
-Editor 3D web para importar, visualizar e exportar modelos no formato GLB.
+Editor 3D web para importar, visualizar, editar e exportar modelos no formato GLB.
 
-## Objetivo
+## Recursos implementados
 
-Construir uma ferramenta modular, compatível com dispositivos Android, para trabalhar com modelos 3D e preparar ativos para projetos como o Dantas Flight Simulator (DFS).
+- Importação de modelos GLB.
+- Visualização 3D com rotação, zoom e movimentação da câmera.
+- Enquadramento automático do modelo.
+- Seleção de malhas individuais por toque ou clique.
+- Ferramentas de transformação para mover, rotacionar e escalar a malha selecionada.
+- Exportação do modelo para GLB.
 
-## Primeira etapa
-
-Estabelecer uma base funcional para:
-- Importar arquivos GLB.
-- Visualizar e manipular a câmera do modelo em 3D.
-- Reposicionar a visualização.
-- Exportar o modelo em GLB.
-
-Os recursos de geração por imagem e edição por texto serão implementados em etapas posteriores, após validação da base.
-
-## Tecnologias planejadas
+## Tecnologias
 
 - HTML, CSS e JavaScript.
-- Three.js.
+- Three.js 0.170.
 - GLTFLoader e GLTFExporter.
-- Formato glTF/GLB.
+- TransformControls e OrbitControls.
 
-## Princípios do projeto
+## Próximas etapas
+
+A geração de modelos por imagem e a edição assistida por texto ainda não estão implementadas. Elas serão planejadas após a validação das ferramentas básicas de edição e exportação.
+
+## Princípios
 
 - Priorizar ferramentas gratuitas e abertas.
 - Manter o código modular.
 - Validar cada etapa antes de avançar.
-- Não declarar recursos como funcionais antes de serem implementados e testados.
+- Não declarar recursos como funcionais antes de serem testados no navegador.
