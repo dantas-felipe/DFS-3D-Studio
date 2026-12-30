@@ -78,6 +78,17 @@ button { font: inherit; }
 .transform-group-title { color: var(--muted); font-size: 10px; font-weight: 700; }
 .number-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .number-grid label { display: flex; flex-direction: column; gap: 3px; color: var(--muted); font-size: 9px; }
-.number-grid input { width: 100%; min-width: 0; height: 31px; padding: 4px 5px; color: var(--text); background: #111923; border: 1px solid var(--border); border-radius: 5px; font: inherit; font-size: 10px; }
+.number-grid input { display: block; width: 100%; min-width: 0; height: 42px; padding: 6px 5px; color: var(--text); background: #111923; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 13px; text-align: center; touch-action: manipulation; pointer-events: auto; user-select: text; -webkit-user-select: text; }
 .number-grid input:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
 .number-grid input:disabled { opacity: .45; }
+
+.number-grid label { min-width: 0; cursor: text; }
+.number-grid input:disabled { opacity: .45; }
+.number-grid input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); background: #182536; }
+.transform-panel { position: relative; z-index: 2; }
+@media (max-width: 420px) {
+  .sidebar { flex-basis: 190px; }
+  .number-grid { gap: 4px; }
+  .number-grid input { height: 44px; padding: 5px 2px; font-size: 12px; }
+  .number-grid label { font-size: 10px; }
+}
