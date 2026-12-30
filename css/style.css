@@ -34,6 +34,12 @@ button { font: inherit; }
 .tool-icon { width: 18px; text-align: center; font-size: 18px; line-height: 1; }
 .soon { margin-left: auto; color: var(--muted); font-size: 10px; white-space: nowrap; }
 .selection-label { min-height: 29px; padding: 7px 8px; color: var(--muted); background: #111923; border: 1px solid var(--border); border-radius: 6px; font-size: 10px; overflow-wrap: anywhere; }
+.parts-heading { margin: 5px 2px 0; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+.parts-list { display: flex; flex-direction: column; gap: 5px; max-height: 220px; overflow-y: auto; overscroll-behavior: contain; }
+.parts-empty { padding: 8px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.part-item { width: 100%; min-height: 32px; padding: 6px 8px; overflow: hidden; color: var(--text); text-align: left; text-overflow: ellipsis; white-space: nowrap; background: #111923; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 10px; cursor: pointer; }
+.part-item:hover { background: #29384a; }
+.part-item.selected { color: #fff; background: #244a76; border-color: #6ba7f2; }
 .export-section { margin-top: 2px; }
 .sidebar-footer { display: flex; align-items: flex-start; gap: 8px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; line-height: 1.45; }
 .status-dot { flex: 0 0 7px; width: 7px; height: 7px; margin-top: 4px; border-radius: 50%; background: #d5a84a; }
