@@ -134,14 +134,12 @@ function updateSelection(object) {
   elements.mirrorAxis.disabled = !hasSelection || busy;
   elements.mirrorPart.disabled = !hasSelection || busy;
   elements.deletePart.disabled = !hasSelection || busy;
-  elements.ungroupButton.disabled = !object?.userData?.dfsGroup || busy;
-  const hasEditableMaterial = hasSelection && getMaterials(object).length > 0;
-  for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) control.disabled = !hasEditableMaterial || busy;
-  elements.ungroupButton.disabled = !object?.userData?.dfsGroup || busy;
-  const hasEditableMaterial = hasSelection && getMaterials(object).length > 0;
-  for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) control.disabled = !hasEditableMaterial || busy;
   elements.partName.disabled = !hasSelection || busy;
-  for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) control.disabled = !hasSelection || busy;
+  elements.ungroupButton.disabled = !object?.userData?.dfsGroup || busy;
+  const hasEditableMaterial = hasSelection && getMaterials(object).length > 0;
+  for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) {
+    control.disabled = !hasEditableMaterial || busy;
+  }
   for (const button of [elements.moveMode, elements.rotateMode, elements.scaleMode]) {
     button.disabled = !modelLoaded || !hasSelection || busy;
   }
@@ -150,11 +148,16 @@ function updateSelection(object) {
   elements.resetTransform.disabled = !hasSelection || busy;
   if (hasSelection) {
     refreshTransformFields(object);
-    if (materialEditObject !== object) beginMaterialEdit(object);
-    setStatus("Peça selecionada. Transforme visualmente ou informe valores numéricos.", "ready");
+    if (hasEditableMaterial && materialEditObject !== object) beginMaterialEdit(object);
+    setStatus(object.userData?.dfsGroup ? "Grupo selecionado. As transformações serão aplicadas ao conjunto." : "Peça selecionada. Transforme visualmente ou informe valores numéricos.", "ready");
   }
   for (const button of elements.partsList.querySelectorAll(".part-item")) {
     const isSelected = Number(button.dataset.partIndex) >= 0 && partEntries[Number(button.dataset.partIndex)]?.object === object;
+    button.classList.toggle("selected", isSelected);
+    button.setAttribute("aria-pressed", String(isSelected));
+  }
+  for (const button of elements.groupsList.querySelectorAll(".group-item")) {
+    const isSelected = button.textContent === object?.name && object?.userData?.dfsGroup === true;
     button.classList.toggle("selected", isSelected);
     button.setAttribute("aria-pressed", String(isSelected));
   }
