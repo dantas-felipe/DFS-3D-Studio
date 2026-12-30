@@ -58,6 +58,9 @@ let modelLoaded = false;
 let busy = false;
 let partEntries = [];
 let selectedPart = null;
+let materialEditObject = null;
+let materialBaseline = null;
+let materialPreviewPending = false;
 
 function setStatus(message, type = "normal") {
   elements.statusMessage.textContent = message;
@@ -101,6 +104,7 @@ function refreshTransformFields(object) {
   transformInputs.forEach((input, index) => { input.value = formatNumber(values[index]); });
 }
 function updateSelection(object) {
+  if (materialEditObject && materialEditObject !== object) restoreMaterialBaseline();
   selectedPart = object || null;
   const hasSelection = Boolean(object);
   const selectedEntry = partEntries.find((entry) => entry.object === object);
@@ -122,7 +126,7 @@ function updateSelection(object) {
   elements.resetTransform.disabled = !hasSelection || busy;
   if (hasSelection) {
     refreshTransformFields(object);
-    refreshMaterialFields(object);
+    if (materialEditObject !== object) beginMaterialEdit(object);
     setStatus("Peça selecionada. Transforme visualmente ou informe valores numéricos.", "ready");
   }
   for (const button of elements.partsList.querySelectorAll(".part-item")) {
@@ -136,38 +140,50 @@ function getMaterials(object) {
   return Array.isArray(object.material) ? object.material : [object.material];
 }
 function refreshMaterialFields(object) {
-  const materials = getMaterials(object);
-  const material = materials[0];
+  const material = getMaterials(object)[0];
   if (!material) {
     elements.materialColor.value = "#ffffff";
     elements.materialRoughness.value = "0.5";
     elements.materialMetalness.value = "0";
     elements.materialOpacity.value = "1";
-    updateMaterialLabels();
-    return;
+  } else {
+    elements.materialColor.value = material.color?.getHexString ? "#" + material.color.getHexString() : "#ffffff";
+    elements.materialRoughness.value = String(Number.isFinite(material.roughness) ? material.roughness : 0.5);
+    elements.materialMetalness.value = String(Number.isFinite(material.metalness) ? material.metalness : 0);
+    elements.materialOpacity.value = String(Number.isFinite(material.opacity) ? material.opacity : 1);
   }
-  elements.materialColor.value = material.color?.getHexString ? "#" + material.color.getHexString() : "#ffffff";
-  elements.materialRoughness.value = String(Number.isFinite(material.roughness) ? material.roughness : 0.5);
-  elements.materialMetalness.value = String(Number.isFinite(material.metalness) ? material.metalness : 0);
-  elements.materialOpacity.value = String(Number.isFinite(material.opacity) ? material.opacity : 1);
   updateMaterialLabels();
+}
+function beginMaterialEdit(object) {
+  materialEditObject = object;
+  materialBaseline = getMaterials(object).map((material) => material.clone());
+  materialPreviewPending = false;
+  refreshMaterialFields(object);
+}
+function restoreMaterialBaseline() {
+  if (materialEditObject && materialBaseline?.length) {
+    const wasArray = Array.isArray(materialEditObject.material);
+    materialEditObject.material = wasArray ? materialBaseline.map((material) => material.clone()) : materialBaseline[0].clone();
+  }
+  materialEditObject = null;
+  materialBaseline = null;
+  materialPreviewPending = false;
 }
 function updateMaterialLabels() {
   elements.roughnessValue.textContent = Number(elements.materialRoughness.value).toFixed(2);
   elements.metalnessValue.textContent = Number(elements.materialMetalness.value).toFixed(2);
   elements.opacityValue.textContent = Number(elements.materialOpacity.value).toFixed(2);
 }
-function applySelectedMaterial() {
+function previewSelectedMaterial() {
   const object = getSelectedObject();
   if (!object) return;
-  const originals = getMaterials(object);
-  if (!originals.length) {
+  if (materialEditObject !== object) beginMaterialEdit(object);
+  if (!materialBaseline?.length) {
     setStatus("A peça selecionada não possui material editável.", "error");
     return;
   }
-  // Clona os materiais para que a edição não altere outras peças que os compartilham.
-  const materials = originals.map((material) => material.clone());
-  for (const material of materials) {
+  const materials = materialBaseline.map((base) => {
+    const material = base.clone();
     if (material.color) material.color.set(elements.materialColor.value);
     if ("roughness" in material) material.roughness = Number(elements.materialRoughness.value);
     if ("metalness" in material) material.metalness = Number(elements.materialMetalness.value);
@@ -175,28 +191,27 @@ function applySelectedMaterial() {
     material.transparent = material.opacity < 1;
     material.depthWrite = !material.transparent;
     material.needsUpdate = true;
-  }
+    return material;
+  });
   object.material = Array.isArray(object.material) ? materials : materials[0];
-  setStatus("Material aplicado somente à peça selecionada.", "ready");
+  materialPreviewPending = true;
+  setStatus("Pré-visualização ativa. Toque em Aplicar material para confirmar.", "normal");
+}
+function applySelectedMaterial() {
+  const object = getSelectedObject();
+  if (!object || !materialPreviewPending) return;
+  materialBaseline = getMaterials(object).map((material) => material.clone());
+  materialPreviewPending = false;
+  setStatus("Material confirmado para a peça selecionada.", "ready");
 }
 function resetSelectedMaterial() {
-  const object = getSelectedObject();
-  if (!object) return;
-  const materials = getMaterials(object).map((material) => {
-    const copy = material.clone();
-    if (copy.color) copy.color.set("#9aa8b9");
-    if ("roughness" in copy) copy.roughness = 0.5;
-    if ("metalness" in copy) copy.metalness = 0;
-    copy.opacity = 1;
-    copy.transparent = false;
-    copy.depthWrite = true;
-    copy.needsUpdate = true;
-    return copy;
-  });
-  if (!materials.length) return;
-  object.material = Array.isArray(object.material) ? materials : materials[0];
-  refreshMaterialFields(object);
-  setStatus("Aparência padrão aplicada à peça selecionada.", "ready");
+  if (!getSelectedObject()) return;
+  elements.materialColor.value = "#9aa8b9";
+  elements.materialRoughness.value = "0.5";
+  elements.materialMetalness.value = "0";
+  elements.materialOpacity.value = "1";
+  updateMaterialLabels();
+  previewSelectedMaterial();
 }
 function renderPartsList() {
   partEntries = getModelParts();
@@ -393,13 +408,18 @@ elements.partName.addEventListener("keydown", (event) => {
 elements.duplicatePart.addEventListener("click", duplicateSelectedPart);
 elements.deletePart.addEventListener("click", deleteSelectedPart);
 elements.resetTransform.addEventListener("click", resetSelectedTransform);
-elements.materialRoughness.addEventListener("input", updateMaterialLabels);
-elements.materialMetalness.addEventListener("input", updateMaterialLabels);
-elements.materialOpacity.addEventListener("input", updateMaterialLabels);
+elements.materialColor.addEventListener("input", previewSelectedMaterial);
+elements.materialRoughness.addEventListener("input", () => { updateMaterialLabels(); previewSelectedMaterial(); });
+elements.materialMetalness.addEventListener("input", () => { updateMaterialLabels(); previewSelectedMaterial(); });
+elements.materialOpacity.addEventListener("input", () => { updateMaterialLabels(); previewSelectedMaterial(); });
 elements.applyMaterial.addEventListener("click", applySelectedMaterial);
 elements.resetMaterial.addEventListener("click", resetSelectedMaterial);
 elements.exportButton.addEventListener("click", async () => {
   if (!modelLoaded || busy) return;
+  if (materialPreviewPending) {
+    setStatus("Confirme ou descarte a pré-visualização do material antes de exportar.", "error");
+    return;
+  }
   setBusy(true);
   setStatus("Preparando arquivo GLB…");
   try {
