@@ -1,6 +1,6 @@
 import { initializeViewer, resetCamera, setTransformMode, clearSelection, selectObject, getModelParts, getSelectedObject, getModelGroups, getModelHierarchy, createModelGroup, ungroupModelGroup } from "./viewer.js?v=20261230-10";
 import { importGLB, exportGLB } from "./glbManager.js";
-import { createPrimitive } from "./primitiveFactory.js";
+import { createPrimitive } from "./primitiveFactory.js?v=20261230-11";
 
 const elements = {
   importButton: document.getElementById("importButton"),
