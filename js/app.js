@@ -191,6 +191,7 @@ elements.addPrimitive.addEventListener("click", () => {
     });
     const object = createPrimitive(elements.primitiveType.value, dimensions);
     modelLoaded = true;
+    setBusy(false);
     renderPartsList();
     elements.welcome.hidden = true;
     elements.modelInfo.hidden = false;
