@@ -1,10 +1,16 @@
 import { initializeViewer, resetCamera, setTransformMode, clearSelection, selectObject, getModelParts, getSelectedObject } from "./viewer.js";
 import { importGLB, exportGLB } from "./glbManager.js";
+import { createPrimitive } from "./primitiveFactory.js";
 
 const elements = {
   importButton: document.getElementById("importButton"),
   welcomeImport: document.getElementById("welcomeImport"),
   modelInput: document.getElementById("modelInput"),
+  primitiveType: document.getElementById("primitiveType"),
+  primitiveX: document.getElementById("primitiveX"),
+  primitiveY: document.getElementById("primitiveY"),
+  primitiveZ: document.getElementById("primitiveZ"),
+  addPrimitive: document.getElementById("addPrimitive"),
   resetCamera: document.getElementById("resetCamera"),
   moveMode: document.getElementById("moveMode"),
   rotateMode: document.getElementById("rotateMode"),
@@ -50,6 +56,7 @@ function setBusy(value) {
   busy = value;
   elements.importButton.disabled = value;
   elements.welcomeImport.disabled = value;
+  elements.addPrimitive.disabled = value;
   elements.exportButton.disabled = value || !modelLoaded;
   elements.resetCamera.disabled = value || !modelLoaded;
   for (const button of [elements.moveMode, elements.rotateMode, elements.scaleMode]) {
@@ -171,6 +178,31 @@ function resetSelectedTransform() {
 }
 function THREE_DEG(radians) { return radians * 180 / Math.PI; }
 function THREE_RAD(degrees) { return degrees * Math.PI / 180; }
+
+elements.addPrimitive.addEventListener("click", () => {
+  try {
+    const dimensions = [elements.primitiveX, elements.primitiveY, elements.primitiveZ].map((input, index) => {
+      const normalized = input.value.trim().replace(",", ".");
+      const value = Number(normalized);
+      if (!normalized || !Number.isFinite(value) || value <= 0) {
+        throw new Error(`Informe uma dimensão positiva válida no eixo ${["X", "Y", "Z"][index]}.`);
+      }
+      return value;
+    });
+    const object = createPrimitive(elements.primitiveType.value, dimensions);
+    modelLoaded = true;
+    renderPartsList();
+    elements.welcome.hidden = true;
+    elements.modelInfo.hidden = false;
+    elements.modelInfo.textContent = "Cena criada · " + partEntries.length + " peça(s)";
+    elements.projectStatus.textContent = "Cena 3D";
+    resetCamera();
+    selectObject(object);
+    setStatus(object.name + " adicionada à cena.", "ready");
+  } catch (error) {
+    setStatus(error.message || "Não foi possível criar a peça.", "error");
+  }
+});
 
 elements.importButton.addEventListener("click", openFilePicker);
 elements.welcomeImport.addEventListener("click", openFilePicker);
