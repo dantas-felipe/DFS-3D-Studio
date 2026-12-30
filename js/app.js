@@ -22,6 +22,7 @@ const elements = {
 let modelLoaded = false;
 let busy = false;
 let partEntries = [];
+let selectedPart = null;
 
 function setStatus(message, type = "normal") {
   elements.statusMessage.textContent = message;
@@ -35,14 +36,16 @@ function setBusy(value) {
   elements.welcomeImport.disabled = value;
   elements.exportButton.disabled = value || !modelLoaded;
   elements.resetCamera.disabled = value || !modelLoaded;
-  for (const button of [elements.moveMode, elements.rotateMode, elements.scaleMode, elements.clearSelection]) {
-    button.disabled = value || !modelLoaded;
+  for (const button of [elements.moveMode, elements.rotateMode, elements.scaleMode]) {
+    button.disabled = value || !modelLoaded || !selectedPart;
   }
+  elements.clearSelection.disabled = value || !selectedPart;
 }
 function openFilePicker() {
   if (!busy) elements.modelInput.click();
 }
 function updateSelection(object) {
+  selectedPart = object || null;
   const hasSelection = Boolean(object);
   const selectedEntry = partEntries.find((entry) => entry.object === object);
   elements.selectionInfo.textContent = hasSelection
