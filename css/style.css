@@ -113,3 +113,9 @@ button { font: inherit; }
 .material-control { display: flex; flex-direction: column; gap: 7px; }
 .material-control .field-label { display: flex; justify-content: space-between; gap: 8px; }
 .material-control input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--accent); touch-action: pan-y; }
+
+
+.part-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.part-row .part-item { flex: 1; min-width: 0; }
+.group-part-check { flex: 0 0 18px; width: 18px; height: 18px; margin: 0 2px; accent-color: var(--accent); cursor: pointer; }
+.group-item { text-align: left; }
