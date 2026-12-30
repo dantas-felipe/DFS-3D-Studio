@@ -73,10 +73,17 @@
           </select>
           <button class="tool-button" id="mirrorPart" type="button" disabled>⇄ Duplicar espelhada</button>
           <button class="tool-button danger-button" id="deletePart" type="button" disabled>Excluir peça</button>
+          <button class="tool-button primary" id="createGroup" type="button" disabled>▣ Agrupar peças marcadas</button>
+          <div class="parts-heading">Marque duas ou mais peças para agrupá-las</div>
           <div class="parts-heading">Peças do modelo</div>
           <div class="parts-list" id="partsList" aria-label="Lista de peças do modelo">
             <div class="parts-empty">Importe um modelo para listar as peças.</div>
           </div>
+          <div class="parts-heading">Grupos</div>
+          <div class="parts-list" id="groupsList" aria-label="Grupos do modelo">
+            <div class="parts-empty">Nenhum grupo criado.</div>
+          </div>
+          <button class="tool-button" id="ungroupButton" type="button" disabled>Desagrupar conjunto selecionado</button>
         </section>
         <section class="tool-section transform-panel">
           <h2>Transformação precisa</h2>
@@ -156,6 +163,6 @@
       </section>
     </main>
   </div>
-  <script type="module" src="./js/app.js?v=20261230-5"></script>
+  <script type="module" src="./js/app.js?v=20261230-6"></script>
 </body>
 </html>
