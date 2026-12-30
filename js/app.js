@@ -1,4 +1,4 @@
-import { initializeViewer, resetCamera, setTransformMode, clearSelection, selectObject, getModelParts, getSelectedObject } from "./viewer.js";
+import { initializeViewer, resetCamera, setTransformMode, clearSelection, selectObject, getModelParts, getSelectedObject, getModelGroups, createModelGroup, ungroupModelGroup } from "./viewer.js";
 import { importGLB, exportGLB } from "./glbManager.js";
 import { createPrimitive } from "./primitiveFactory.js";
 
@@ -17,6 +17,9 @@ const elements = {
   mirrorAxis: document.getElementById("mirrorAxis"),
   mirrorPart: document.getElementById("mirrorPart"),
   deletePart: document.getElementById("deletePart"),
+  createGroup: document.getElementById("createGroup"),
+  groupsList: document.getElementById("groupsList"),
+  ungroupButton: document.getElementById("ungroupButton"),
   materialColor: document.getElementById("materialColor"),
   materialRoughness: document.getElementById("materialRoughness"),
   materialMetalness: document.getElementById("materialMetalness"),
@@ -63,6 +66,7 @@ let selectedPart = null;
 let materialEditObject = null;
 let materialBaseline = null;
 let materialPreviewPending = false;
+const groupingSelection = new Set();
 
 function setStatus(message, type = "normal") {
   elements.statusMessage.textContent = message;
@@ -86,8 +90,10 @@ function setBusy(value) {
   elements.mirrorAxis.disabled = value || !selectedPart;
   elements.mirrorPart.disabled = value || !selectedPart;
   elements.deletePart.disabled = value || !selectedPart;
+  elements.createGroup.disabled = value || groupingSelection.size < 2;
+  elements.ungroupButton.disabled = value || !selectedPart?.userData?.dfsGroup;
   elements.partName.disabled = value || !selectedPart;
-  for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) control.disabled = value || !selectedPart;
+  for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) control.disabled = value || !selectedPart || getMaterials(selectedPart).length === 0;
   transformInputs.forEach((input) => { input.disabled = value || !modelLoaded; });
   elements.applyTransform.disabled = value || !modelLoaded;
   elements.resetTransform.disabled = value || !selectedPart;
@@ -122,6 +128,9 @@ function updateSelection(object) {
   elements.mirrorAxis.disabled = !hasSelection || busy;
   elements.mirrorPart.disabled = !hasSelection || busy;
   elements.deletePart.disabled = !hasSelection || busy;
+  elements.ungroupButton.disabled = !object?.userData?.dfsGroup || busy;
+  const hasEditableMaterial = hasSelection && getMaterials(object).length > 0;
+  for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) control.disabled = !hasEditableMaterial || busy;
   elements.partName.disabled = !hasSelection || busy;
   for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) control.disabled = !hasSelection || busy;
   for (const button of [elements.moveMode, elements.rotateMode, elements.scaleMode]) {
@@ -237,8 +246,77 @@ function renderPartsList() {
     button.textContent = entry.label;
     button.setAttribute("aria-pressed", "false");
     button.addEventListener("click", () => selectObject(entry.object));
-    elements.partsList.append(button);
+    const row = document.createElement("div");
+    row.className = "part-row";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "group-part-check";
+    checkbox.checked = groupingSelection.has(entry.object);
+    checkbox.setAttribute("aria-label", "Incluir " + entry.label + " no grupo");
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) groupingSelection.add(entry.object);
+      else groupingSelection.delete(entry.object);
+      elements.createGroup.disabled = groupingSelection.size < 2 || busy;
+    });
+    row.append(checkbox, button);
+    elements.partsList.append(row);
   });
+  renderGroupsList();
+  elements.createGroup.disabled = groupingSelection.size < 2 || busy;
+}
+function renderGroupsList() {
+  const groups = getModelGroups();
+  elements.groupsList.replaceChildren();
+  if (!groups.length) {
+    const empty = document.createElement("div");
+    empty.className = "parts-empty";
+    empty.textContent = "Nenhum grupo criado.";
+    elements.groupsList.append(empty);
+    return;
+  }
+  groups.forEach((group) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "part-item group-item" + (group === selectedPart ? " selected" : "");
+    button.textContent = group.name || "Grupo";
+    button.setAttribute("aria-pressed", String(group === selectedPart));
+    button.addEventListener("click", () => selectObject(group));
+    elements.groupsList.append(button);
+  });
+}
+function createSelectedGroup() {
+  const chosen = [...groupingSelection].filter((object) => object.parent);
+  if (chosen.length < 2) {
+    setStatus("Marque pelo menos duas peças na lista.", "error");
+    return;
+  }
+  if (materialPreviewPending) {
+    setStatus("Confirme o material antes de agrupar as peças.", "error");
+    return;
+  }
+  try {
+    const group = createModelGroup(chosen, "Grupo " + (getModelGroups().length + 1));
+    groupingSelection.clear();
+    renderPartsList();
+    selectObject(group);
+    updateSceneSummary();
+    setStatus("Grupo criado. Agora você pode transformar o conjunto inteiro.", "ready");
+  } catch (error) {
+    setStatus(error.message, "error");
+  }
+}
+function ungroupSelected() {
+  const group = getSelectedObject();
+  if (!group?.userData?.dfsGroup) return;
+  try {
+    ungroupModelGroup(group);
+    groupingSelection.clear();
+    renderPartsList();
+    updateSceneSummary();
+    setStatus("Grupo desfeito. As peças foram preservadas na cena.", "ready");
+  } catch (error) {
+    setStatus(error.message, "error");
+  }
 }
 function activateMode(mode) {
   if (!modelLoaded || !selectedPart) return;
@@ -433,6 +511,8 @@ elements.partName.addEventListener("keydown", (event) => {
 });
 elements.duplicatePart.addEventListener("click", duplicateSelectedPart);
 elements.mirrorPart.addEventListener("click", mirrorSelectedPart);
+elements.createGroup.addEventListener("click", createSelectedGroup);
+elements.ungroupButton.addEventListener("click", ungroupSelected);
 elements.deletePart.addEventListener("click", deleteSelectedPart);
 elements.resetTransform.addEventListener("click", resetSelectedTransform);
 elements.materialColor.addEventListener("input", previewSelectedMaterial);
