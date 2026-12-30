@@ -1,4 +1,4 @@
-import { initializeViewer, resetCamera, setTransformMode, clearSelection, selectObject, getModelParts } from "./viewer.js";
+import { initializeViewer, resetCamera, setTransformMode, clearSelection, selectObject, getModelParts, getSelectedObject } from "./viewer.js";
 import { importGLB, exportGLB } from "./glbManager.js";
 
 const elements = {
@@ -12,6 +12,17 @@ const elements = {
   clearSelection: document.getElementById("clearSelection"),
   selectionInfo: document.getElementById("selectionInfo"),
   partsList: document.getElementById("partsList"),
+  positionX: document.getElementById("positionX"),
+  positionY: document.getElementById("positionY"),
+  positionZ: document.getElementById("positionZ"),
+  rotationX: document.getElementById("rotationX"),
+  rotationY: document.getElementById("rotationY"),
+  rotationZ: document.getElementById("rotationZ"),
+  scaleX: document.getElementById("scaleX"),
+  scaleY: document.getElementById("scaleY"),
+  scaleZ: document.getElementById("scaleZ"),
+  applyTransform: document.getElementById("applyTransform"),
+  resetTransform: document.getElementById("resetTransform"),
   exportButton: document.getElementById("exportButton"),
   welcome: document.getElementById("welcome"),
   modelInfo: document.getElementById("modelInfo"),
@@ -19,6 +30,11 @@ const elements = {
   statusDot: document.getElementById("statusDot"),
   projectStatus: document.getElementById("projectStatus")
 };
+const transformInputs = [
+  elements.positionX, elements.positionY, elements.positionZ,
+  elements.rotationX, elements.rotationY, elements.rotationZ,
+  elements.scaleX, elements.scaleY, elements.scaleZ
+];
 let modelLoaded = false;
 let busy = false;
 let partEntries = [];
@@ -40,9 +56,24 @@ function setBusy(value) {
     button.disabled = value || !modelLoaded || !selectedPart;
   }
   elements.clearSelection.disabled = value || !selectedPart;
+  transformInputs.forEach((input) => { input.disabled = value || !selectedPart; });
+  elements.applyTransform.disabled = value || !selectedPart;
+  elements.resetTransform.disabled = value || !selectedPart;
 }
 function openFilePicker() {
   if (!busy) elements.modelInput.click();
+}
+function formatNumber(value) {
+  return Number.isFinite(value) ? String(Number(value.toFixed(4))) : "0";
+}
+function refreshTransformFields(object) {
+  if (!object) return;
+  const values = [
+    object.position.x, object.position.y, object.position.z,
+    THREE_DEG(object.rotation.x), THREE_DEG(object.rotation.y), THREE_DEG(object.rotation.z),
+    object.scale.x, object.scale.y, object.scale.z
+  ];
+  transformInputs.forEach((input, index) => { input.value = formatNumber(values[index]); });
 }
 function updateSelection(object) {
   selectedPart = object || null;
@@ -55,12 +86,18 @@ function updateSelection(object) {
   for (const button of [elements.moveMode, elements.rotateMode, elements.scaleMode]) {
     button.disabled = !modelLoaded || !hasSelection || busy;
   }
+  transformInputs.forEach((input) => { input.disabled = !hasSelection || busy; });
+  elements.applyTransform.disabled = !hasSelection || busy;
+  elements.resetTransform.disabled = !hasSelection || busy;
+  if (hasSelection) {
+    refreshTransformFields(object);
+    setStatus("Peça selecionada. Transforme visualmente ou informe valores numéricos.", "ready");
+  }
   for (const button of elements.partsList.querySelectorAll(".part-item")) {
     const isSelected = Number(button.dataset.partIndex) >= 0 && partEntries[Number(button.dataset.partIndex)]?.object === object;
     button.classList.toggle("selected", isSelected);
     button.setAttribute("aria-pressed", String(isSelected));
   }
-  if (hasSelection) setStatus("Peça selecionada. Escolha mover, rotacionar ou escalar.", "ready");
 }
 function renderPartsList() {
   partEntries = getModelParts();
@@ -84,7 +121,7 @@ function renderPartsList() {
   });
 }
 function activateMode(mode) {
-  if (!modelLoaded) return;
+  if (!modelLoaded || !selectedPart) return;
   setTransformMode(mode);
   const map = { translate: elements.moveMode, rotate: elements.rotateMode, scale: elements.scaleMode };
   for (const [key, button] of Object.entries(map)) {
@@ -92,6 +129,44 @@ function activateMode(mode) {
   }
   setStatus(mode === "translate" ? "Modo mover ativado." : mode === "rotate" ? "Modo rotacionar ativado." : "Modo escalar ativado.", "ready");
 }
+function readFinite(input, label) {
+  const value = Number(input.value);
+  if (!input.value.trim() || !Number.isFinite(value)) throw new Error(`Valor inválido no campo ${label}.`);
+  return value;
+}
+function applyNumericTransform() {
+  const object = getSelectedObject();
+  if (!object) return;
+  try {
+    const values = transformInputs.map((input, index) => readFinite(input, transformInputs[index].parentElement.firstChild.textContent.trim()));
+    const scaleValues = values.slice(6, 9);
+    if (scaleValues.some((value) => value <= 0)) {
+      throw new Error("Os valores de escala precisam ser maiores que zero.");
+    }
+    object.position.set(values[0], values[1], values[2]);
+    object.rotation.set(THREE_RAD(values[3]), THREE_RAD(values[4]), THREE_RAD(values[5]));
+    object.scale.set(scaleValues[0], scaleValues[1], scaleValues[2]);
+    object.updateMatrix();
+    object.updateMatrixWorld(true);
+    refreshTransformFields(object);
+    setStatus("Transformação numérica aplicada.", "ready");
+  } catch (error) {
+    setStatus(error.message, "error");
+  }
+}
+function resetSelectedTransform() {
+  const object = getSelectedObject();
+  if (!object) return;
+  object.position.set(0, 0, 0);
+  object.rotation.set(0, 0, 0);
+  object.scale.set(1, 1, 1);
+  object.updateMatrix();
+  object.updateMatrixWorld(true);
+  refreshTransformFields(object);
+  setStatus("Transformação da peça redefinida.", "ready");
+}
+function THREE_DEG(radians) { return radians * 180 / Math.PI; }
+function THREE_RAD(degrees) { return degrees * Math.PI / 180; }
 
 elements.importButton.addEventListener("click", openFilePicker);
 elements.welcomeImport.addEventListener("click", openFilePicker);
@@ -134,6 +209,8 @@ elements.clearSelection.addEventListener("click", () => {
   elements.clearSelection.disabled = true;
   setStatus("Seleção removida.", "ready");
 });
+elements.applyTransform.addEventListener("click", applyNumericTransform);
+elements.resetTransform.addEventListener("click", resetSelectedTransform);
 elements.exportButton.addEventListener("click", async () => {
   if (!modelLoaded || busy) return;
   setBusy(true);
