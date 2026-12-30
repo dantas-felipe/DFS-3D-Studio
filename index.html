@@ -52,25 +52,25 @@
           <div class="transform-group">
             <div class="transform-group-title">Posição</div>
             <div class="number-grid">
-              <label>X<input id="positionX" type="number" step="0.01" value="0" disabled></label>
-              <label>Y<input id="positionY" type="number" step="0.01" value="0" disabled></label>
-              <label>Z<input id="positionZ" type="number" step="0.01" value="0" disabled></label>
+              <label>X<input id="positionX" type="text" inputmode="decimal" step="0.01" value="0" autocomplete="off"></label>
+              <label>Y<input id="positionY" type="text" inputmode="decimal" step="0.01" value="0" autocomplete="off"></label>
+              <label>Z<input id="positionZ" type="text" inputmode="decimal" step="0.01" value="0" autocomplete="off"></label>
             </div>
           </div>
           <div class="transform-group">
             <div class="transform-group-title">Rotação (graus)</div>
             <div class="number-grid">
-              <label>X<input id="rotationX" type="number" step="1" value="0" disabled></label>
-              <label>Y<input id="rotationY" type="number" step="1" value="0" disabled></label>
-              <label>Z<input id="rotationZ" type="number" step="1" value="0" disabled></label>
+              <label>X<input id="rotationX" type="text" inputmode="decimal" step="1" value="0" autocomplete="off"></label>
+              <label>Y<input id="rotationY" type="text" inputmode="decimal" step="1" value="0" autocomplete="off"></label>
+              <label>Z<input id="rotationZ" type="text" inputmode="decimal" step="1" value="0" autocomplete="off"></label>
             </div>
           </div>
           <div class="transform-group">
             <div class="transform-group-title">Escala</div>
             <div class="number-grid">
-              <label>X<input id="scaleX" type="number" step="0.01" min="0.001" value="1" disabled></label>
-              <label>Y<input id="scaleY" type="number" step="0.01" min="0.001" value="1" disabled></label>
-              <label>Z<input id="scaleZ" type="number" step="0.01" min="0.001" value="1" disabled></label>
+              <label>X<input id="scaleX" type="text" inputmode="decimal" step="0.01" min="0.001" value="1" autocomplete="off"></label>
+              <label>Y<input id="scaleY" type="text" inputmode="decimal" step="0.01" min="0.001" value="1" autocomplete="off"></label>
+              <label>Z<input id="scaleZ" type="text" inputmode="decimal" step="0.01" min="0.001" value="1" autocomplete="off"></label>
             </div>
           </div>
           <button class="tool-button primary" id="applyTransform" type="button" disabled>Aplicar valores</button>
