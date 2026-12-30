@@ -25,60 +25,47 @@
       </a>
       <div class="topbar-status" id="projectStatus">Nenhum modelo carregado</div>
     </header>
-
     <main class="workspace">
       <aside class="sidebar" aria-label="Ferramentas do projeto">
         <section class="tool-section">
           <h2>Modelo</h2>
-          <button class="tool-button primary" id="importButton" type="button">
-            <span class="tool-icon" aria-hidden="true">＋</span>
-            Importar modelo GLB
-          </button>
+          <button class="tool-button primary" id="importButton" type="button"><span class="tool-icon" aria-hidden="true">＋</span>Importar modelo GLB</button>
           <input id="modelInput" class="visually-hidden" type="file" accept=".glb,model/gltf-binary">
-          <button class="tool-button" id="resetCamera" type="button" disabled>
-            <span class="tool-icon" aria-hidden="true">⌖</span>
-            Enquadrar modelo
-          </button>
+          <button class="tool-button" id="resetCamera" type="button" disabled><span class="tool-icon" aria-hidden="true">⌖</span>Enquadrar modelo</button>
         </section>
-
+        <section class="tool-section">
+          <h2>Edição de partes</h2>
+          <p class="section-help">Toque em uma peça do modelo para selecioná-la.</p>
+          <button class="tool-button" id="moveMode" type="button" disabled aria-pressed="false"><span class="tool-icon" aria-hidden="true">↔</span>Mover</button>
+          <button class="tool-button" id="rotateMode" type="button" disabled aria-pressed="false"><span class="tool-icon" aria-hidden="true">⟳</span>Rotacionar</button>
+          <button class="tool-button" id="scaleMode" type="button" disabled aria-pressed="false"><span class="tool-icon" aria-hidden="true">⤢</span>Escalar</button>
+          <button class="tool-button" id="clearSelection" type="button" disabled><span class="tool-icon" aria-hidden="true">×</span>Desselecionar peça</button>
+          <div class="selection-label" id="selectionInfo">Nenhuma peça selecionada</div>
+        </section>
         <section class="tool-section">
           <h2>Criação com IA</h2>
-          <button class="tool-button" type="button" disabled title="Recurso ainda não implementado">
-            <span class="tool-icon" aria-hidden="true">▧</span>
-            Imagem para 3D
-            <span class="soon">Em breve</span>
-          </button>
-          <button class="tool-button" type="button" disabled title="Recurso ainda não implementado">
-            <span class="tool-icon" aria-hidden="true">✧</span>
-            Modificar por texto
-            <span class="soon">Em breve</span>
-          </button>
+          <button class="tool-button" type="button" disabled title="Recurso ainda não implementado"><span class="tool-icon" aria-hidden="true">▧</span>Imagem para 3D<span class="soon">Em breve</span></button>
+          <button class="tool-button" type="button" disabled title="Recurso ainda não implementado"><span class="tool-icon" aria-hidden="true">✧</span>Modificar por texto<span class="soon">Em breve</span></button>
         </section>
-
         <section class="tool-section export-section">
           <h2>Exportação</h2>
-          <button class="tool-button primary" id="exportButton" type="button" disabled>
-            <span class="tool-icon" aria-hidden="true">⇩</span>
-            Exportar GLB
-          </button>
+          <button class="tool-button primary" id="exportButton" type="button" disabled><span class="tool-icon" aria-hidden="true">⇩</span>Exportar GLB</button>
         </section>
-
         <div class="sidebar-footer">
           <span class="status-dot" id="statusDot"></span>
           <span id="statusMessage" role="status" aria-live="polite">Inicializando visualizador…</span>
         </div>
       </aside>
-
       <section class="viewer-panel" aria-label="Visualizador 3D">
         <div id="viewport" class="viewport">
           <div class="welcome" id="welcome">
             <div class="welcome-symbol" aria-hidden="true">◇</div>
             <h1>Seu espaço de criação 3D</h1>
-            <p>Importe um arquivo GLB para começar a visualizar e preparar seu modelo.</p>
+            <p>Importe um arquivo GLB para visualizar e editar suas peças.</p>
             <button class="tool-button primary welcome-button" id="welcomeImport" type="button">Importar primeiro modelo</button>
           </div>
           <div class="model-info" id="modelInfo" hidden></div>
-          <div class="view-hint">Arraste para girar · Pinça ou roda para zoom · Dois dedos para mover</div>
+          <div class="view-hint">Arraste para girar · Pinça para zoom · Toque em uma peça para editar</div>
         </div>
       </section>
     </main>
