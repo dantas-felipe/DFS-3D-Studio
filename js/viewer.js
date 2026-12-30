@@ -182,6 +182,18 @@ export function disposeViewer() {
   initialized = false;
 }
 
+export function getModelHierarchy() {
+  const buildNode = (object) => ({
+    object,
+    children: object.children
+      .filter((child) => child.isGroup || child.isMesh || child.isSkinnedMesh || child.children.length > 0)
+      .map(buildNode)
+  });
+  return modelRoot.children
+    .filter((object) => object.isGroup || object.isMesh || object.isSkinnedMesh || object.children.length > 0)
+    .map(buildNode);
+}
+
 export function getModelGroups() {
   const groups = [];
   modelRoot.traverse((object) => {
