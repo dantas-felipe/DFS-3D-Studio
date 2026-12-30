@@ -53,8 +53,12 @@ export function createPrimitive(type, dimensions = [1, 1, 1]) {
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = nextName(LABELS[type]);
-  mesh.scale.set(width, height, depth);
-  if (type === "plane") mesh.rotation.x = -Math.PI / 2;
+  if (type === "plane") {
+    mesh.scale.set(width, 1, depth);
+    mesh.rotation.x = -Math.PI / 2;
+  } else {
+    mesh.scale.set(width, height, depth);
+  }
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   modelRoot.add(mesh);
