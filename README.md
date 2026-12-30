@@ -68,3 +68,12 @@ A peça selecionada pode ser duplicada e espelhada em relação à origem da cen
 - Selecione o grupo na seção **Grupos** para mover, rotacionar, escalar, renomear, duplicar ou excluir o conjunto inteiro.
 - Use **Desagrupar conjunto selecionado** para devolver as peças à cena sem alterar sua posição, rotação ou escala no mundo.
 - As peças continuam sendo malhas individuais dentro do grupo e permanecem incluídas na exportação GLB.
+
+
+## Hierarquia e visibilidade da cena
+
+- A árvore **Hierarquia da cena** apresenta a estrutura dos objetos e grupos, incluindo as peças que estão dentro de cada grupo.
+- Toque no nome de um item para selecioná-lo e editar suas transformações.
+- Use a caixa ao lado do item para ocultá-lo ou mostrá-lo na visualização.
+- Objetos ocultos não são incluídos na exportação GLB; volte a mostrá-los antes de exportar se quiser mantê-los no arquivo.
+- Ocultar um grupo oculta todo o seu conteúdo sem excluir as peças.
