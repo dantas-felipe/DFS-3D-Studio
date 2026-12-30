@@ -101,6 +101,26 @@
           <button class="tool-button primary" id="applyTransform" type="button" disabled>Aplicar valores</button>
           <button class="tool-button" id="resetTransform" type="button" disabled>Redefinir transformação</button>
         </section>
+        <section class="tool-section material-panel">
+          <h2>Materiais e aparência</h2>
+          <p class="section-help">As alterações são aplicadas somente à peça selecionada.</p>
+          <label class="field-label" for="materialColor">Cor da peça</label>
+          <input id="materialColor" class="color-input" type="color" value="#9aa8b9" disabled>
+          <div class="material-control">
+            <label class="field-label" for="materialRoughness">Rugosidade <span id="roughnessValue">0.50</span></label>
+            <input id="materialRoughness" type="range" min="0" max="1" step="0.01" value="0.5" disabled>
+          </div>
+          <div class="material-control">
+            <label class="field-label" for="materialMetalness">Metallicidade <span id="metalnessValue">0.00</span></label>
+            <input id="materialMetalness" type="range" min="0" max="1" step="0.01" value="0" disabled>
+          </div>
+          <div class="material-control">
+            <label class="field-label" for="materialOpacity">Opacidade <span id="opacityValue">1.00</span></label>
+            <input id="materialOpacity" type="range" min="0" max="1" step="0.01" value="1" disabled>
+          </div>
+          <button class="tool-button primary" id="applyMaterial" type="button" disabled>Aplicar material</button>
+          <button class="tool-button" id="resetMaterial" type="button" disabled>Redefinir aparência</button>
+        </section>
         <section class="tool-section">
           <h2>Criação com IA</h2>
           <button class="tool-button" type="button" disabled title="Recurso ainda não implementado"><span class="tool-icon" aria-hidden="true">▧</span>Imagem para 3D<span class="soon">Em breve</span></button>
@@ -129,6 +149,6 @@
       </section>
     </main>
   </div>
-  <script type="module" src="./js/app.js?v=20261230-3"></script>
+  <script type="module" src="./js/app.js?v=20261230-4"></script>
 </body>
 </html>
