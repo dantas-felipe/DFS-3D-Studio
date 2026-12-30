@@ -11,6 +11,10 @@ const elements = {
   primitiveY: document.getElementById("primitiveY"),
   primitiveZ: document.getElementById("primitiveZ"),
   addPrimitive: document.getElementById("addPrimitive"),
+  partName: document.getElementById("partName"),
+  renamePart: document.getElementById("renamePart"),
+  duplicatePart: document.getElementById("duplicatePart"),
+  deletePart: document.getElementById("deletePart"),
   resetCamera: document.getElementById("resetCamera"),
   moveMode: document.getElementById("moveMode"),
   rotateMode: document.getElementById("rotateMode"),
@@ -63,6 +67,9 @@ function setBusy(value) {
     button.disabled = value || !modelLoaded || !selectedPart;
   }
   elements.clearSelection.disabled = value || !selectedPart;
+  elements.renamePart.disabled = value || !selectedPart;
+  elements.duplicatePart.disabled = value || !selectedPart;
+  elements.deletePart.disabled = value || !selectedPart;
   transformInputs.forEach((input) => { input.disabled = value || !modelLoaded; });
   elements.applyTransform.disabled = value || !modelLoaded;
   elements.resetTransform.disabled = value || !selectedPart;
@@ -89,7 +96,11 @@ function updateSelection(object) {
   elements.selectionInfo.textContent = hasSelection
     ? (selectedEntry?.label || object.name || "Peça sem nome")
     : "Nenhuma peça selecionada";
+  elements.partName.value = hasSelection ? (object.name || "") : "";
   elements.clearSelection.disabled = !hasSelection || busy;
+  elements.renamePart.disabled = !hasSelection || busy;
+  elements.duplicatePart.disabled = !hasSelection || busy;
+  elements.deletePart.disabled = !hasSelection || busy;
   for (const button of [elements.moveMode, elements.rotateMode, elements.scaleMode]) {
     button.disabled = !modelLoaded || !hasSelection || busy;
   }
@@ -176,6 +187,50 @@ function resetSelectedTransform() {
   refreshTransformFields(object);
   setStatus("Transformação da peça redefinida.", "ready");
 }
+function updateSceneSummary() {
+  const count = getModelParts().length;
+  modelLoaded = count > 0;
+  elements.modelInfo.hidden = !modelLoaded;
+  elements.modelInfo.textContent = modelLoaded ? "Cena 3D · " + count + " peça(s)" : "";
+  elements.projectStatus.textContent = modelLoaded ? "Cena 3D" : "Nenhum modelo carregado";
+  setBusy(false);
+}
+function renameSelectedPart() {
+  if (!selectedPart) return;
+  const name = elements.partName.value.trim();
+  if (!name) {
+    setStatus("Digite um nome válido para a peça.", "error");
+    return;
+  }
+  selectedPart.name = name;
+  renderPartsList();
+  updateSelection(selectedPart);
+  setStatus("Peça renomeada para " + name + ".", "ready");
+}
+function duplicateSelectedPart() {
+  if (!selectedPart || !selectedPart.parent) return;
+  const source = selectedPart;
+  const duplicate = source.clone(true);
+  duplicate.name = (source.name || "Peça") + " - cópia";
+  duplicate.position.x += 0.5;
+  source.parent.add(duplicate);
+  duplicate.updateMatrix();
+  duplicate.updateMatrixWorld(true);
+  renderPartsList();
+  selectObject(duplicate);
+  updateSceneSummary();
+  setStatus("Cópia criada. Você pode movê-la para montar o modelo.", "ready");
+}
+function deleteSelectedPart() {
+  if (!selectedPart || !selectedPart.parent) return;
+  if (!window.confirm("Excluir a peça selecionada? Esta ação não pode ser desfeita.")) return;
+  const target = selectedPart;
+  clearSelection();
+  target.parent.remove(target);
+  renderPartsList();
+  updateSceneSummary();
+  setStatus("Peça excluída da cena.", "ready");
+}
 function THREE_DEG(radians) { return radians * 180 / Math.PI; }
 function THREE_RAD(degrees) { return degrees * Math.PI / 180; }
 
@@ -250,6 +305,12 @@ elements.clearSelection.addEventListener("click", () => {
   setStatus("Seleção removida.", "ready");
 });
 elements.applyTransform.addEventListener("click", applyNumericTransform);
+elements.renamePart.addEventListener("click", renameSelectedPart);
+elements.partName.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") renameSelectedPart();
+});
+elements.duplicatePart.addEventListener("click", duplicateSelectedPart);
+elements.deletePart.addEventListener("click", deleteSelectedPart);
 elements.resetTransform.addEventListener("click", resetSelectedTransform);
 elements.exportButton.addEventListener("click", async () => {
   if (!modelLoaded || busy) return;
