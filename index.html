@@ -46,6 +46,36 @@
             <div class="parts-empty">Importe um modelo para listar as peças.</div>
           </div>
         </section>
+        <section class="tool-section transform-panel">
+          <h2>Transformação precisa</h2>
+          <p class="section-help">Informe valores exatos para a peça selecionada.</p>
+          <div class="transform-group">
+            <div class="transform-group-title">Posição</div>
+            <div class="number-grid">
+              <label>X<input id="positionX" type="number" step="0.01" value="0" disabled></label>
+              <label>Y<input id="positionY" type="number" step="0.01" value="0" disabled></label>
+              <label>Z<input id="positionZ" type="number" step="0.01" value="0" disabled></label>
+            </div>
+          </div>
+          <div class="transform-group">
+            <div class="transform-group-title">Rotação (graus)</div>
+            <div class="number-grid">
+              <label>X<input id="rotationX" type="number" step="1" value="0" disabled></label>
+              <label>Y<input id="rotationY" type="number" step="1" value="0" disabled></label>
+              <label>Z<input id="rotationZ" type="number" step="1" value="0" disabled></label>
+            </div>
+          </div>
+          <div class="transform-group">
+            <div class="transform-group-title">Escala</div>
+            <div class="number-grid">
+              <label>X<input id="scaleX" type="number" step="0.01" min="0.001" value="1" disabled></label>
+              <label>Y<input id="scaleY" type="number" step="0.01" min="0.001" value="1" disabled></label>
+              <label>Z<input id="scaleZ" type="number" step="0.01" min="0.001" value="1" disabled></label>
+            </div>
+          </div>
+          <button class="tool-button primary" id="applyTransform" type="button" disabled>Aplicar valores</button>
+          <button class="tool-button" id="resetTransform" type="button" disabled>Redefinir transformação</button>
+        </section>
         <section class="tool-section">
           <h2>Criação com IA</h2>
           <button class="tool-button" type="button" disabled title="Recurso ainda não implementado"><span class="tool-icon" aria-hidden="true">▧</span>Imagem para 3D<span class="soon">Em breve</span></button>
