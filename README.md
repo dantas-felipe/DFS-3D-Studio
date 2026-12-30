@@ -54,3 +54,8 @@ Na peça selecionada, o painel de materiais permite alterar:
 - Opacidade (transparência).
 
 Use **Aplicar material** para confirmar. Os materiais são clonados antes da alteração para evitar modificar outras peças que compartilhem o material original. **Redefinir aparência** aplica os valores padrão desta ferramenta à peça selecionada.
+
+
+## Duplicação espelhada
+
+A peça selecionada pode ser duplicada e espelhada em relação à origem da cena nos eixos X, Y ou Z. O recurso é mais previsível para peças alinhadas aos eixos do cenário; após espelhar, confira a posição e a orientação antes de exportar.
