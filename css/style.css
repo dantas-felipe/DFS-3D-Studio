@@ -98,3 +98,10 @@ button { font: inherit; }
 .tool-select { width: 100%; min-height: 42px; padding: 8px; color: var(--text); background: #111923; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 12px; }
 .tool-select:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
 .creation-panel .number-grid input { height: 44px; }
+
+
+.tool-text-input { width: 100%; min-height: 42px; padding: 8px 10px; color: var(--text); background: #111923; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 12px; }
+.tool-text-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+.tool-text-input:disabled { opacity: .45; }
+.danger-button { color: #ffdada; border-color: #75434a; background: #39232a; }
+.danger-button:hover:not(:disabled) { background: #56303a; border-color: #a85a67; }
