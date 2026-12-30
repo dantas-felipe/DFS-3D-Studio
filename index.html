@@ -140,10 +140,20 @@
           <button class="tool-button primary" id="applyMaterial" type="button" disabled>Aplicar material</button>
           <button class="tool-button" id="resetMaterial" type="button" disabled>Redefinir aparência</button>
         </section>
-        <section class="tool-section">
+        <section class="tool-section ai-panel">
           <h2>Criação com IA</h2>
-          <button class="tool-button" type="button" disabled title="Recurso ainda não implementado"><span class="tool-icon" aria-hidden="true">▧</span>Imagem para 3D<span class="soon">Em breve</span></button>
-          <button class="tool-button" type="button" disabled title="Recurso ainda não implementado"><span class="tool-icon" aria-hidden="true">✧</span>Modificar por texto<span class="soon">Em breve</span></button>
+          <p class="section-help">Gere um modelo 3D texturizado a partir de uma imagem usando o TRELLIS.2.</p>
+          <button class="tool-button primary" id="generateFromImage" type="button"><span class="tool-icon" aria-hidden="true">✧</span>Abrir gerador de imagem para 3D</button>
+          <div class="ai-instructions">
+            <strong>Como trazer o modelo para o estúdio</strong>
+            <ol>
+              <li>Abra o gerador e envie uma imagem do objeto.</li>
+              <li>Toque em <strong>Generate GLB</strong> e aguarde.</li>
+              <li>Baixe o arquivo GLB gerado.</li>
+              <li>Volte ao DFS 3D Studio e use <strong>Importar modelo GLB</strong>.</li>
+            </ol>
+          </div>
+          <p class="section-help">A geração acontece em um serviço externo e pode ter fila ou limite de uso. Não envie imagens privadas.</p>
         </section>
         <section class="tool-section export-section">
           <h2>Exportação</h2>
@@ -168,6 +178,6 @@
       </section>
     </main>
   </div>
-  <script type="module" src="./js/app.js?v=20261230-10"></script>
+  <script type="module" src="./js/app.js?v=20261230-11"></script>
 </body>
 </html>
