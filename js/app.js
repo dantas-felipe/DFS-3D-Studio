@@ -15,6 +15,15 @@ const elements = {
   renamePart: document.getElementById("renamePart"),
   duplicatePart: document.getElementById("duplicatePart"),
   deletePart: document.getElementById("deletePart"),
+  materialColor: document.getElementById("materialColor"),
+  materialRoughness: document.getElementById("materialRoughness"),
+  materialMetalness: document.getElementById("materialMetalness"),
+  materialOpacity: document.getElementById("materialOpacity"),
+  roughnessValue: document.getElementById("roughnessValue"),
+  metalnessValue: document.getElementById("metalnessValue"),
+  opacityValue: document.getElementById("opacityValue"),
+  applyMaterial: document.getElementById("applyMaterial"),
+  resetMaterial: document.getElementById("resetMaterial"),
   resetCamera: document.getElementById("resetCamera"),
   moveMode: document.getElementById("moveMode"),
   rotateMode: document.getElementById("rotateMode"),
@@ -71,6 +80,7 @@ function setBusy(value) {
   elements.duplicatePart.disabled = value || !selectedPart;
   elements.deletePart.disabled = value || !selectedPart;
   elements.partName.disabled = value || !selectedPart;
+  for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) control.disabled = value || !selectedPart;
   transformInputs.forEach((input) => { input.disabled = value || !modelLoaded; });
   elements.applyTransform.disabled = value || !modelLoaded;
   elements.resetTransform.disabled = value || !selectedPart;
@@ -103,6 +113,7 @@ function updateSelection(object) {
   elements.duplicatePart.disabled = !hasSelection || busy;
   elements.deletePart.disabled = !hasSelection || busy;
   elements.partName.disabled = !hasSelection || busy;
+  for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) control.disabled = !hasSelection || busy;
   for (const button of [elements.moveMode, elements.rotateMode, elements.scaleMode]) {
     button.disabled = !modelLoaded || !hasSelection || busy;
   }
@@ -111,6 +122,7 @@ function updateSelection(object) {
   elements.resetTransform.disabled = !hasSelection || busy;
   if (hasSelection) {
     refreshTransformFields(object);
+    refreshMaterialFields(object);
     setStatus("Peça selecionada. Transforme visualmente ou informe valores numéricos.", "ready");
   }
   for (const button of elements.partsList.querySelectorAll(".part-item")) {
@@ -118,6 +130,73 @@ function updateSelection(object) {
     button.classList.toggle("selected", isSelected);
     button.setAttribute("aria-pressed", String(isSelected));
   }
+}
+function getMaterials(object) {
+  if (!object?.material) return [];
+  return Array.isArray(object.material) ? object.material : [object.material];
+}
+function refreshMaterialFields(object) {
+  const materials = getMaterials(object);
+  const material = materials[0];
+  if (!material) {
+    elements.materialColor.value = "#ffffff";
+    elements.materialRoughness.value = "0.5";
+    elements.materialMetalness.value = "0";
+    elements.materialOpacity.value = "1";
+    updateMaterialLabels();
+    return;
+  }
+  elements.materialColor.value = "#" + material.color?.getHexString?.() || "#ffffff";
+  elements.materialRoughness.value = String(Number.isFinite(material.roughness) ? material.roughness : 0.5);
+  elements.materialMetalness.value = String(Number.isFinite(material.metalness) ? material.metalness : 0);
+  elements.materialOpacity.value = String(Number.isFinite(material.opacity) ? material.opacity : 1);
+  updateMaterialLabels();
+}
+function updateMaterialLabels() {
+  elements.roughnessValue.textContent = Number(elements.materialRoughness.value).toFixed(2);
+  elements.metalnessValue.textContent = Number(elements.materialMetalness.value).toFixed(2);
+  elements.opacityValue.textContent = Number(elements.materialOpacity.value).toFixed(2);
+}
+function applySelectedMaterial() {
+  const object = getSelectedObject();
+  if (!object) return;
+  const originals = getMaterials(object);
+  if (!originals.length) {
+    setStatus("A peça selecionada não possui material editável.", "error");
+    return;
+  }
+  // Clona os materiais para que a edição não altere outras peças que os compartilham.
+  const materials = originals.map((material) => material.clone());
+  for (const material of materials) {
+    if (material.color) material.color.set(elements.materialColor.value);
+    if ("roughness" in material) material.roughness = Number(elements.materialRoughness.value);
+    if ("metalness" in material) material.metalness = Number(elements.materialMetalness.value);
+    material.opacity = Number(elements.materialOpacity.value);
+    material.transparent = material.opacity < 1;
+    material.depthWrite = !material.transparent;
+    material.needsUpdate = true;
+  }
+  object.material = Array.isArray(object.material) ? materials : materials[0];
+  setStatus("Material aplicado somente à peça selecionada.", "ready");
+}
+function resetSelectedMaterial() {
+  const object = getSelectedObject();
+  if (!object) return;
+  const materials = getMaterials(object).map((material) => {
+    const copy = material.clone();
+    if (copy.color) copy.color.set("#9aa8b9");
+    if ("roughness" in copy) copy.roughness = 0.5;
+    if ("metalness" in copy) copy.metalness = 0;
+    copy.opacity = 1;
+    copy.transparent = false;
+    copy.depthWrite = true;
+    copy.needsUpdate = true;
+    return copy;
+  });
+  if (!materials.length) return;
+  object.material = Array.isArray(object.material) ? materials : materials[0];
+  refreshMaterialFields(object);
+  setStatus("Aparência padrão aplicada à peça selecionada.", "ready");
 }
 function renderPartsList() {
   partEntries = getModelParts();
@@ -314,6 +393,11 @@ elements.partName.addEventListener("keydown", (event) => {
 elements.duplicatePart.addEventListener("click", duplicateSelectedPart);
 elements.deletePart.addEventListener("click", deleteSelectedPart);
 elements.resetTransform.addEventListener("click", resetSelectedTransform);
+elements.materialRoughness.addEventListener("input", updateMaterialLabels);
+elements.materialMetalness.addEventListener("input", updateMaterialLabels);
+elements.materialOpacity.addEventListener("input", updateMaterialLabels);
+elements.applyMaterial.addEventListener("click", applySelectedMaterial);
+elements.resetMaterial.addEventListener("click", resetSelectedMaterial);
 elements.exportButton.addEventListener("click", async () => {
   if (!modelLoaded || busy) return;
   setBusy(true);
