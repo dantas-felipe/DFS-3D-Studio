@@ -20,6 +20,9 @@ const elements = {
   createGroup: document.getElementById("createGroup"),
   groupsList: document.getElementById("groupsList"),
   ungroupButton: document.getElementById("ungroupButton"),
+  createGroup: document.getElementById("createGroup"),
+  groupsList: document.getElementById("groupsList"),
+  ungroupButton: document.getElementById("ungroupButton"),
   materialColor: document.getElementById("materialColor"),
   materialRoughness: document.getElementById("materialRoughness"),
   materialMetalness: document.getElementById("materialMetalness"),
@@ -67,6 +70,7 @@ let materialEditObject = null;
 let materialBaseline = null;
 let materialPreviewPending = false;
 const groupingSelection = new Set();
+const groupingSelection = new Set();
 
 function setStatus(message, type = "normal") {
   elements.statusMessage.textContent = message;
@@ -90,6 +94,8 @@ function setBusy(value) {
   elements.mirrorAxis.disabled = value || !selectedPart;
   elements.mirrorPart.disabled = value || !selectedPart;
   elements.deletePart.disabled = value || !selectedPart;
+  elements.createGroup.disabled = value || groupingSelection.size < 2;
+  elements.ungroupButton.disabled = value || !selectedPart?.userData?.dfsGroup;
   elements.createGroup.disabled = value || groupingSelection.size < 2;
   elements.ungroupButton.disabled = value || !selectedPart?.userData?.dfsGroup;
   elements.partName.disabled = value || !selectedPart;
@@ -128,6 +134,9 @@ function updateSelection(object) {
   elements.mirrorAxis.disabled = !hasSelection || busy;
   elements.mirrorPart.disabled = !hasSelection || busy;
   elements.deletePart.disabled = !hasSelection || busy;
+  elements.ungroupButton.disabled = !object?.userData?.dfsGroup || busy;
+  const hasEditableMaterial = hasSelection && getMaterials(object).length > 0;
+  for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) control.disabled = !hasEditableMaterial || busy;
   elements.ungroupButton.disabled = !object?.userData?.dfsGroup || busy;
   const hasEditableMaterial = hasSelection && getMaterials(object).length > 0;
   for (const control of [elements.materialColor, elements.materialRoughness, elements.materialMetalness, elements.materialOpacity, elements.applyMaterial, elements.resetMaterial]) control.disabled = !hasEditableMaterial || busy;
@@ -511,6 +520,8 @@ elements.partName.addEventListener("keydown", (event) => {
 });
 elements.duplicatePart.addEventListener("click", duplicateSelectedPart);
 elements.mirrorPart.addEventListener("click", mirrorSelectedPart);
+elements.createGroup.addEventListener("click", createSelectedGroup);
+elements.ungroupButton.addEventListener("click", ungroupSelected);
 elements.createGroup.addEventListener("click", createSelectedGroup);
 elements.ungroupButton.addEventListener("click", ungroupSelected);
 elements.deletePart.addEventListener("click", deleteSelectedPart);
