@@ -118,6 +118,19 @@ export function getSelectedObject() {
   return selectedObject;
 }
 
+export function getModelParts() {
+  const parts = [];
+  const nameCounts = new Map();
+  modelRoot.traverse((object) => {
+    if (!object.isMesh && !object.isSkinnedMesh) return;
+    const baseName = object.name?.trim() || (object.isSkinnedMesh ? "Malha animada" : "Malha");
+    const count = (nameCounts.get(baseName) || 0) + 1;
+    nameCounts.set(baseName, count);
+    parts.push({ object, label: count === 1 ? baseName : `${baseName} (${count})` });
+  });
+  return parts;
+}
+
 export function resizeViewer() {
   if (!renderer || !camera) return;
   const viewport = document.getElementById("viewport");
