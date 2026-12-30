@@ -105,3 +105,11 @@ button { font: inherit; }
 .tool-text-input:disabled { opacity: .45; }
 .danger-button { color: #ffdada; border-color: #75434a; background: #39232a; }
 .danger-button:hover:not(:disabled) { background: #56303a; border-color: #a85a67; }
+
+
+.material-panel { gap: 9px; }
+.color-input { width: 100%; height: 44px; padding: 4px; background: #111923; border: 1px solid var(--border); border-radius: 6px; touch-action: manipulation; }
+.color-input:disabled, .material-control input:disabled { opacity: .45; }
+.material-control { display: flex; flex-direction: column; gap: 7px; }
+.material-control .field-label { display: flex; justify-content: space-between; gap: 8px; }
+.material-control input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--accent); touch-action: pan-y; }
